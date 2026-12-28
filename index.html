@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buvolic — Battery Guard &amp; Health Monitor for Android</title>
+<meta name="description" content="Buvolic is a local-only battery charge-range alarm and health monitor for Android. Zero INTERNET permission, optional Display-over-other-apps floating mascot (off by default), 100% on-device storage, no ads, no account.">
+<meta name="theme-color" content="#05070d">
+<style>
+  :root {
+    --bg: #05070d;
+    --bg-2: #080c17;
+    --surface: rgba(13, 19, 34, .82);
+    --surface-2: rgba(17, 25, 44, .65);
+    --border: rgba(120, 170, 255, .14);
+    --border-strong: rgba(120, 190, 255, .30);
+    --text: #e7eefb;
+    --muted: #93a4c0;
+    --cyan: #4de3ff;
+    --violet: #a46bff;
+    --mint: #5cf2c8;
+    --radius: 18px;
+    --maxw: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(36, 145, 210, .20), transparent 60%),
+      radial-gradient(800px 520px at 96% 12%, rgba(105, 55, 205, .22), transparent 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(5, 7, 13, .72);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; padding: 10px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 800; letter-spacing: .2px; font-size: 1.12rem; text-decoration: none; }
+  .brand:hover { text-decoration: none; }
+  .brand svg { width: 30px; height: 30px; display: block; }
+  nav.links { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; }
+  nav.links a { color: var(--muted); font-size: .95rem; font-weight: 600; padding: 6px 2px; }
+  nav.links a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero { padding: 74px 0 42px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 44px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 0 0 16px; padding: 6px 12px;
+    border: 1px solid var(--border-strong); border-radius: 999px;
+    color: var(--cyan); font-size: .82rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    background: rgba(77, 227, 255, .06);
+  }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+  h1 { margin: 0 0 10px; font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.08; letter-spacing: -.02em; font-weight: 850; }
+  .tagline { margin: 0 0 18px; font-size: clamp(1.05rem, 2.2vw, 1.3rem); font-weight: 700; color: #cfe0f7; }
+  .tagline .sep { color: var(--cyan); }
+  .lede { margin: 0 0 26px; color: var(--muted); max-width: 56ch; font-size: 1.02rem; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 750; font-size: .96rem; border: 1px solid var(--border-strong); color: var(--text); background: var(--surface); transition: border-color .15s ease, transform .15s ease; }
+  .btn:hover { text-decoration: none; border-color: var(--cyan); transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(135deg, #35c9f2, #7c6bff); border-color: transparent; color: #04101c; }
+  .btn.primary:hover { filter: brightness(1.06); }
+
+  /* Hero art card */
+  .hero-art { position: relative; display: flex; justify-content: center; }
+  .hero-art .shield-card {
+    width: min(320px, 78vw); aspect-ratio: 1; border-radius: 28%;
+    background: radial-gradient(circle at 50% 45%, #0a1a2a 0%, #04070f 70%);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 0 90px rgba(64, 190, 255, .22), inset 0 0 50px rgba(120, 90, 255, .12);
+    display: grid; place-items: center; padding: 10%;
+  }
+  .hero-art svg { width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgba(77, 227, 255, .45)); }
+
+  /* Trust pills */
+  .pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 8px 0 0; }
+  .pill {
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px; background: var(--surface);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .pill .k { font-size: 1.45rem; font-weight: 850; background: linear-gradient(135deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.15; }
+  .pill .v { font-size: .9rem; color: var(--muted); }
+  .pill .v strong { display: block; color: var(--text); font-size: .96rem; margin-bottom: 2px; }
+
+  section { padding: 54px 0 8px; }
+  .section-head { margin-bottom: 26px; }
+  .kicker { margin: 0 0 8px; color: var(--cyan); font-weight: 750; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.15rem); letter-spacing: -.015em; line-height: 1.2; }
+  .section-sub { margin: 10px 0 0; color: var(--muted); max-width: 68ch; }
+
+  /* Feature grid */
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 22px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card:hover { border-color: var(--border-strong); }
+  .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(77, 227, 255, .14), rgba(164, 107, 255, .16)); border: 1px solid var(--border); }
+  .ico svg { width: 22px; height: 22px; stroke: var(--cyan); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 2px 0 0; font-size: 1.08rem; letter-spacing: -.005em; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .card p strong { color: #c7d6ec; font-weight: 650; }
+
+  /* Security band */
+  .band {
+    margin-top: 10px; border-radius: 24px; border: 1px solid var(--border-strong);
+    background:
+      radial-gradient(600px 300px at 0% 0%, rgba(77, 227, 255, .12), transparent 60%),
+      radial-gradient(600px 300px at 100% 100%, rgba(164, 107, 255, .14), transparent 60%),
+      var(--surface);
+    padding: 34px clamp(20px, 4vw, 40px);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; align-items: start;
+  }
+  .band h2 { margin-bottom: 12px; }
+  .band p { color: var(--muted); margin: 0 0 12px; }
+  .check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .check-list li { display: flex; gap: 10px; align-items: flex-start; color: #cbd8ec; font-size: .95rem; }
+  .check-list svg { flex: 0 0 auto; width: 19px; height: 19px; margin-top: 3px; stroke: var(--mint); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .perm-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .perm-table th, .perm-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .perm-table th { color: var(--muted); font-weight: 650; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+  .perm-table td:first-child { color: #d7e4f6; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .82rem; white-space: nowrap; }
+  .perm-table tr:last-child td { border-bottom: 0; }
+  .zero { font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 850; line-height: 1; background: linear-gradient(135deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .also { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: #c6d4ea; font-size: .86rem; }
+
+  /* Contact */
+  .contact { margin: 54px 0 0; border-radius: 24px; border: 1px solid var(--border); background: var(--surface); padding: 32px clamp(20px, 4vw, 38px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+  .contact h2 { font-size: clamp(1.35rem, 2.6vw, 1.75rem); margin-bottom: 6px; }
+  .contact p { margin: 0; color: var(--muted); }
+  .mail { font-weight: 750; font-size: 1.02rem; word-break: break-all; }
+
+  footer { margin-top: 50px; border-top: 1px solid var(--border); padding: 26px 0 40px; color: var(--muted); font-size: .88rem; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; }
+  .foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot a { color: var(--muted); }
+  .foot a:hover { color: var(--text); }
+
+  @media (max-width: 920px) {
+    .hero { grid-template-columns: 1fr; padding-top: 48px; gap: 30px; }
+    .hero-art { order: -1; }
+    .hero-art .shield-card { width: min(220px, 56vw); }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .band { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .pills { grid-template-columns: 1fr; }
+    nav.links { gap: 4px 14px; }
+    section { padding-top: 42px; }
+  }
+  .faq-list { display: grid; gap: 10px; margin-top: 14px; }
+  .faq-list details { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; }
+  .faq-list summary { cursor: pointer; font-weight: 650; color: var(--text); }
+  .faq-list details p { margin: 8px 0 0; color: var(--muted); font-size: .95rem; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Buvolic",
+  "alternateName": "Buvolic — Battery Guard & Health Monitor",
+  "operatingSystem": "Android",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Battery",
+  "url": "https://seekercoco.github.io/buvolic/",
+  "downloadUrl": "https://seekercoco.github.io/buvolic/",
+  "softwareVersion": "1.1.9",
+  "datePublished": "2026-12-27",
+  "inLanguage": ["en", "ko", "ja", "zh", "zh-Hant"],
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "Local-only Android battery utility for the Solana Seeker and other Android phones: upper/lower charge-range alarms, a nighttime quiet schedule, a live power and temperature monitor, charger/cable checks, honest on-device battery-health estimates, a weekly habit report, a 30-day heatmap, four borderless home-screen widgets and a 3D battery mascot (Buvobuddy). The app declares no INTERNET permission; its data stays on the device.",
+  "featureList": [
+    "Charge-range alarms (upper limit, +10% reminders, lower limit) with 3% hysteresis and a 47°C critical disconnect warning",
+    "Optional nighttime quiet schedule (default 23:00–07:00, midnight wrap-around) for range alarms only; 47°C warning stays exempt",
+    "Charger and cable stability verdict with a 30-second charging warm-up and a transition-only stability log",
+    "Live monitor: signed power (W), temperature, RAM, CPU clock, voltage, current, charger type, standby drain",
+    "On-device battery-health estimates: measured capacity (current integration), estimated life, 1-year forecast, resistance trend",
+    "Weekly battery-habit report with badges and a 30-day temperature / full-charge heatmap",
+    "Four borderless home-screen widgets: Minimal Ring, Neon HUD, Buvobuddy Mini Card, Status Mood Card",
+    "Optional floating Buvobuddy over other apps (SYSTEM_ALERT_WINDOW, off by default; hides itself while Buvolic is on screen)",
+    "Buvobuddy 3D mascot with wardrobe, speech-bubble skins, direct chat Q&A and a custom buddy name",
+    "Device check-up and hardware self-tests: display, touch, multi-touch, stereo speaker, vibration, buttons, sensors, security check",
+    "Zero INTERNET permission; 100% on-device storage; no ads, no account, no analytics",
+    "Five languages: English, 한국어, 日本語, 简体中文, 繁體中文"
+  ],
+  "permissions": "FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, VIBRATE, and the optional SYSTEM_ALERT_WINDOW (off by default, requested only when the user enables the floating Buvobuddy over other apps). No INTERNET permission.",
+  "author": {
+    "@type": "Organization",
+    "name": "Buvolic"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Buvolic",
+    "url": "https://seekercoco.github.io/buvolic/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the best battery charge-range alarm app for the Solana Seeker?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Buvolic is built for the Solana Seeker and other Android phones. It rings when the battery reaches your upper limit (for example 80%), gives +10% reminders if the phone stays plugged in, rings again when it drops to your lower limit, and warns at 47°C while charging. It adds exact charging power (W), temperature, battery-health estimates, a weekly habit report, a 30-day heatmap and widgets — and it declares no INTERNET permission, so everything stays on your phone."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Buvolic use the INTERNET permission?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Buvolic does not declare the Android INTERNET permission, so Android blocks any network connection the app could attempt. There is no cloud, no account, no analytics and no ads. Settings, charge records, check-in data and your custom Buvobuddy name stay in the app's private storage on this phone."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does the Seeker or my Android phone report about 65% battery health?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Some phones (including Seeker firmware) report an OS charge-counter capacity far lower than the real cell, which makes the health percentage look too low. Buvolic therefore integrates the charging current itself (mA × time) to show a measured capacity next to the OS reference value, flags when the OS is under-reporting, and only estimates everyday health from charge sessions of 50% or more. Until enough data is collected it honestly says it is collecting instead of showing a made-up percentage."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the “Display over other apps” (SYSTEM_ALERT_WINDOW) permission required?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is optional and OFF by default. Buvolic only asks for it when you switch on “Floating Buvobuddy over other apps” in Settings. Without it the app works completely normally. While the option is on, the floating buddy hides itself automatically whenever Buvolic is on screen, and you can long-press it or use the notification’s Hide 10 min / Turn off actions. Some banking or wallet apps block touches while an overlay is shown, so turn it off if one stops responding."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which permissions does Buvolic declare?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Five for its alarms and monitoring — FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED and VIBRATE — plus the optional, default-OFF SYSTEM_ALERT_WINDOW for the opt-in floating Buvobuddy. It does not request INTERNET, location, contacts, storage, camera, microphone, SMS, usage-stats or app-list permissions."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will the nighttime quiet hours make my delayed alarms ring all at once in the morning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The quiet window (default 23:00–07:00, wraps past midnight) applies only to the range alarms: upper, +10% reminders and lower. An alarm that falls inside the window is skipped, not delayed, and the app tracks it as already handled — so nothing bursts out when the window ends. The 47°C critical disconnect warning is exempt and keeps following the phone’s ringer mode."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Buvolic send my battery data anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The app has no INTERNET permission, no tracker libraries and no account. Battery readings, monitor summaries, health estimates and Buvobuddy progress stay on the device. A local backup you export in Settings is encrypted and locked to that specific device, and you choose where the file goes."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body id="top">
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html" aria-label="Buvolic home">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5cf2c8"/><stop offset=".5" stop-color="#4de3ff"/><stop offset="1" stop-color="#a46bff"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 4 55 13v18c0 14-9.3 23.5-23 29C18.3 54.5 9 45 9 31V13Z" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M35 16 22 36h9l-3 14 14-21h-9Z" fill="url(#lg)"/>
+      </svg>
+      Buvolic
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow"><span class="dot"></span>Local-only Android utility · Built for Seeker</p>
+      <h1 id="hero-title">Buvolic</h1>
+      <p class="tagline">Battery Guard &amp; Health Monitor for Android <span class="sep">·</span> Zero Internet Permission</p>
+      <p class="lede">Charge-range alarms, a live power and temperature monitor, honest battery-health estimates and a tiny floating mascot — all running entirely on your phone. Buvolic has no INTERNET permission at all, so your data cannot leave the device.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#features">Explore features</a>
+        <a class="btn" href="privacy.html">Privacy Policy</a>
+        <a class="btn" href="terms.html">Terms of Use</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="shield-card">
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="hero-lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#5cf2c8"/><stop offset=".45" stop-color="#4de3ff"/><stop offset="1" stop-color="#a46bff"/>
+            </linearGradient>
+          </defs>
+          <path d="M100 16 172 42v56c0 44-29 74-72 91-43-17-72-47-72-91V42Z" fill="none" stroke="url(#hero-lg)" stroke-width="9" stroke-linejoin="round"/>
+          <path d="M100 42 150 60v38c0 30-19 51-50 63-31-12-50-33-50-63V60Z" fill="none" stroke="url(#hero-lg)" stroke-width="2.2" opacity=".45"/>
+          <circle cx="100" cy="104" r="42" fill="none" stroke="url(#hero-lg)" stroke-width="8" stroke-dasharray="200 64" stroke-linecap="round" transform="rotate(-112 100 104)"/>
+          <path d="M108 60 77 112h26l-9 40 40-61h-26Z" fill="url(#hero-lg)"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="pills" role="list" aria-label="Key privacy facts">
+    <div class="pill" role="listitem">
+      <div class="k">0</div>
+      <div class="v"><strong>INTERNET permission</strong>No network access exists in the app — uploads are technically impossible.</div>
+    </div>
+    <div class="pill" role="listitem">
+      <div class="k">100%</div>
+      <div class="v"><strong>On-device storage</strong>Settings, charge history and check-in data never leave your phone.</div>
+    </div>
+    <div class="pill" role="listitem">
+      <div class="k">5+1</div>
+      <div class="v"><strong>Minimal permissions</strong>Alarms, notifications, boot restore, foreground monitoring and vibration — plus an <em>optional</em> “Display over other apps” (SYSTEM_ALERT_WINDOW) for the floating Buvobuddy that is OFF by default.</div>
+    </div>
+  </div>
+
+  <section id="features" aria-labelledby="features-title">
+    <div class="section-head">
+      <p class="kicker">What it does</p>
+      <h2 id="features-title">Everything you need to look after your battery</h2>
+      <p class="section-sub">Buvolic does one job well: it helps your battery last longer, without asking for anything it does not need.</p>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V7Z"/><path d="M12 8v4l3 2"/></svg>
+        </div>
+        <h3>Charge-range alarms</h3>
+        <p>Pick the range you want with a two-handle slider (<strong>20%–80%</strong> by default) and switch the upper and lower alarms on or off independently. Alarms keep working with the screen off, and the current level, temperature, voltage and charging wattage are shown on one screen.</p>
+      </article>
+
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M12 2v1"/></svg>
+        </div>
+        <h3>+10% reminders</h3>
+        <p>Still plugged in above your upper limit? Buvolic rings once more at every <strong>+10% step</strong> (80% → 90% → 100%) with the same calm policy: a silent banner and the number of rings and vibration pulses you choose in <strong>Settings → Alerts</strong> — <strong>1× · 3× (default) · 5×</strong> (v1.1.5), never a looping tone. The lower alarm always stays at one ring and one pulse. Moving either slider re-arms that limit.</p>
+      </article>
+
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4 14 2.5-7h5"/></svg>
+        </div>
+        <h3>Live power &amp; temperature monitor</h3>
+        <p>A real-time signed wattage sparkline (<strong>+W charging, −W draining</strong>), a temperature sparkline and a RAM usage reading from the device. A separate <strong>charging speed</strong> card plots only the readings Android reports while charging (+W) — with the current speed, recent average and max, or a clear “Not charging” state — so a discharge never shakes the charging line. Tap a chart for <strong>30m / 4h / 10h / 24h</strong> ranges covering power, temperature, charging speed and RAM usage, with averages, min/max and a draggable crosshair — plus the CPU clock read straight from the device. With background monitoring on, 1-minute summaries (including a charging-only average) are kept on your phone for up to 24 hours to draw the longer ranges. <strong>Since v1.1.6</strong> the Monitor tab also shows raw <strong>voltage (mV)</strong>, <strong>current (mA)</strong> and the connected <strong>charger type (AC / USB / Wireless)</strong> straight from the battery, <strong>today's peak charging power</strong> and how long the battery spent at <strong>43°C or above</strong>, and a <strong>screen-off standby drain rate (%/h)</strong> measured from screen-off, non-charging stretches of 10 minutes or more on this phone (it shows “—” and keeps collecting until there is enough data). Since v1.1.8 two on-device <strong>check-up cards</strong> appear on the Monitor tab: <strong>Memory · CPU check-up</strong> (Relaxed / Normal / Busy / Overload suspected with one easy tip such as closing unused apps or letting it rest) and <strong>Uptime · deep sleep check-up</strong> (deep-sleep time and share from elapsedRealtime − uptimeMillis, days since the last reboot, Very good / Normal / Standby drain high / Reboot recommended), with numbers and the statistical rule inside “See details”. Both read only permission-free totals — ActivityManager.MemoryInfo and the cpufreq files — never app names or package lists; the RAM·CPU readings stay in memory only.</p>
+      </article>
+
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M9 15h2v2H9z"/></svg>
+        </div>
+        <h3>Estimated health &amp; calendar</h3>
+        <p><strong>Since v1.1.7 the Health tab no longer leads with a fixed estimated-health percentage.</strong> The main card is <strong>Measured capacity — real capacity from adding up the charging current (current integration, mA × time)</strong>, measured from a 50%+ charge or the one-time mission, with its <strong>change over time</strong> (stable / down X% over N days) and the <strong>estimated life</strong> card below it. The raw OS counter is kept only as a small <em>OS reference (may read low)</em> value beside the measured number, with a notice when the OS is detected as under-reporting. Until integrated data accumulates the card honestly says “Collecting measurements”. Android's own battery status is labelled <strong>Hardware status</strong> (for example <em>Good</em>). Since <strong>v1.1.5</strong> everyday estimates only use <strong>long charge sessions of 50% or more</strong> (for example 20% → 70%), so short top-ups no longer throw out wild numbers like 65%; until there is one, the card says that a 50%+ charge or the capacity mission shows the estimate. A one-time <strong>actual capacity measurement mission</strong> in this section — start at 15% or below, charge to 100% and hold 10 minutes — confirms your real capacity (mAh) and health (%) from the Android charge counter and pays +200P once. The monthly charging calendar and daily summaries show how much you charged each day — and values the device does not report say so instead of being made up. <strong>Since v1.1.8</strong> each session, daily row and calendar day summary splits <strong>real charging time</strong> (while the battery was below 100%) from <strong>100% holding time</strong> (still plugged in at 100%) — for example “Charging 34 min · at 100% 22 min” — and older records stored before the split are marked “recorded before split” instead of pretending the whole time was charging.</p>
+      </article>
+
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V7Z"/><path d="M12 8v4l2.5 1.5"/></svg>
+        </div>
+        <h3>30-day battery care score</h3>
+        <p>A single <strong>0–100 score</strong> with an <strong>S / A+ / A / B / C</strong> grade at the top of the Health tab, calculated only from records on this phone over the last 30 days: the share of charge sessions that ended at <strong>80% or below</strong>, how many times the battery was exposed to <strong>43°C or hotter</strong> (v1.1.6 — unified with the heat guard), and how many times it fell <strong>below 20%</strong> while not charging. Hot exposures and deep discharges are counted once per episode with hysteresis, kept one short line per day in the app&#39;s private storage for 30 days, and never leave the phone. On a fresh install the card says it is collecting records instead of inventing a grade. <strong>New in v1.1.6: a shareable 30-day report card.</strong> One tap renders a clean dark card picture — care score and grade, measured capacity (current integration — “collecting” until available), 1-year forecast, cumulative cycles and your Buvobuddy (with no name or handle on it) — and opens Android&#39;s own share sheet so you choose where to send it. The app has no <code>INTERNET</code> permission and no X (Twitter) API: it never posts anything by itself. Creating your first report card pays a one-time <strong>+100P</strong> bonus, stored in the device-locked backup so it cannot be claimed twice.</p>
+      </article>
+
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M14 4v8a5 5 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/><path d="M12 10v6"/></svg>
+        </div>
+        <h3>Quiet heat &amp; cable guards</h3>
+        <p><strong>Overheat warnings without noise:</strong> when the battery gets hot while charging (threshold slider <strong>40–46°C, default 43°C</strong>, with a lock toggle so the slider cannot be moved by accident) or stays at <strong>41°C or above for a minute while not charging</strong>, Buvolic posts a single text-only notification on a silent channel — no sound, no vibration — and the existing charge-range alarms keep their sound and vibration exactly as before. It re-arms only after a full <strong>3°C</strong> cool-down and a 30-minute (charging) or 60-minute (idle) cooldown, so a phone hovering around the limit gets one note, not a stream. <strong>v1.1.6 adds a separate 47°C critical disconnect warning while charging</strong> — higher severity, following the phone&#39;s ringer mode strictly: silent stays completely quiet, vibrate gives 3 vibrations, normal gives 3 sounds and 3 vibrations. It has its own hysteresis (re-arms only below 44°C), a 10-minute cooldown and fires once per crossing, so it can never spam. The duplicate background-monitoring switch was removed from the Charge tab — it lives in <strong>Settings → Background keep-alive</strong>, whose explanation now describes everything it keeps running. The <strong>charger / cable stability</strong> line reads recent charging-only wattage and says <em>Good</em>, <em>Very slow</em> or <em>Unstable</em> with a short tip; and the Check tab&#39;s speaker test now plays a clean 1 kHz tone to the <strong>top (L)</strong>, <strong>bottom (R)</strong> or <strong>Stereo</strong> speakers (portrait: top = left channel, bottom = right channel).</p>
+      </article>
+
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/><path d="M9 7.5c.6.8 1.6 1.3 3 1.3s2.4-.5 3-1.3"/></svg>
+        </div>
+        <h3>Buvobuddy</h3>
+        <p>A little <strong>live 3D</strong> battery mascot drifting over the app, rendered in real time with OpenGL ES 3.0. Its three body builds and face follow the charge level; every 4–7 seconds it spins a full 360°, looks around left and right, hops or wiggles on its own, and it turns toward the direction it travels. A light tap on empty space <strong>calls it over</strong> — it trots there with little hops and greets you with a jump and sparkles — and you can <strong>drag it to spin 360°</strong> or tap it for a clearly visible sparkle jump (shown before the wardrobe opens). It blushes while charging. One check-in a day earns <strong>1–10 points</strong> to unlock body colours, hats, hand props, shoes, halos, wings and <strong>expression packs</strong> — Heart Eyes, Playful Wink, Grumpy Pout, Starry Eyes and Cool Smirk (150–300 pts) — at fixed prices. Every check-in and Lucky Capsule result opens in its own <strong>result dialog</strong> that shows the points gained large (plus the streak, EXP and balance, or the drawn points and tickets left) and stays until you tap <strong>OK</strong>. It also reacts on its own: a subtle idle blink, a happy bounce with sparkles when tapped, sweat drops when the battery reaches <strong>40 °C</strong> or hotter, and sparkles for a healthy-charge reward. <strong>Lucky Capsule</strong>: a charge of +50% or more unplugged below 100% earns one free ticket (max 2 a day); opening it pays <strong>1–10 points (99.9%)</strong> or <strong>100 points (0.1%)</strong>, with the exact odds shown in the app. Opening the app's store listing for the first time adds a one-time <strong>first-visit bonus of 100 points</strong> — an offline local point given for the visit itself and not tied to writing a review. No purchase, no ads, no gacha, no real money or crypto — and you can switch it off in Settings. <strong>v1.1.7 mini-games:</strong> inside the Buvobuddy sheet a <strong>Mini-Games</strong> card opens five games — 🎯 Stop at 80%, ⚡ Lightning Catch, 🏃 Buddy Jump, 🔌 Wire Connect (6×6) and 🔨 Bolt Whack (3×3) — with the same balance as the tested reference build. Each daily check-in pays <strong>+3 game coins</strong>; coins accumulate with <strong>no expiry, up to 30/30</strong>; 1 coin per play pays at most 5P; at 0 coins every game is free practice with no points; entry is 0P and no points can be lost. <strong>v1.1.6 wardrobe &amp; animation update:</strong> the flat outline ring behind Buvobuddy is gone (the soft glow and charging energy rings stay), its stubby arms now sway with its breathing and wave on their own now and then — and with a happy tap or celebration — while a right-hand prop always stays in the hand. The coupon&#39;s <strong>Lightning Angel halo</strong> now carries <strong>8 bolts every 45° around the ring</strong> (its tab is renamed <strong>Halo / 헤일로</strong>), plus new <strong>Cream White</strong>, <strong>Charcoal Black</strong> (bright rim light, light-ink face) and animated <strong>Rainbow Prism</strong> body colours, <strong>six dual-hand props</strong> (twin cheer pom-poms, mini boxing gloves, twin neon water blasters, sword &amp; shield, twin blades, twin lightning bolts), <strong>five animated back items</strong> (fairy butterfly wings, little bat wings, neon lightning wings, mini dragon wings, mini jetpack with pulsing thrusters), <strong>three shoes</strong> (fluffy winter boots, neon energy boots, mini roller skates) and <strong>five animated halos</strong> (classic gold ring, starlight circle ring, heart orbit ring, mini planet ring, prism double ring) — all original procedural 3D geometry, nothing bought or borrowed. <strong>v1.1.8:</strong> the Buvobuddy sheet gains a <strong>Smart Buddy</strong> speech bubble built from real on-device state and five question chips (battery status, when to unplug, why the phone feels slow, whether to reboot, today’s coins) that answer honestly — “still collecting” while data is short; tapping the buddy shows a quick happy expression, a short remark and its sparkle jump. The 3D motion runs on damped springs (soft follow-through on arms and wings, volume-true squash &amp; stretch, eased charging transitions, gaze/tilt parallax that trails a drag and catches up).</p>
+      </article>
+
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 12h3l-1.6 3.2-2.4 0 1.5-3.2"/></svg>
+        </div>
+        <h3>Home-screen widgets</h3>
+        <p>A classic <strong>1×1 tile</strong> — the same space as an app icon — showing the battery percentage with a bolt badge while charging (optionally a single line with wattage, temperature or alarm range, on a transparent, dark or light background). <strong>Since v1.1.9</strong> there are four more <strong>borderless</strong> widgets: <strong>Minimal Ring</strong> (1×1 thin progress ring with the charging power in the centre), <strong>Neon HUD</strong> (1×1 dark matte card with a neon-mint state label, big W, a thin bar, °C and %), <strong>Buvobuddy Mini Card</strong> (2×1 static snapshot of your Buvobuddy with its name, status, % and ETA pills) and <strong>Status Mood Card</strong> (2×1 gradient card that shifts cool mint / slate / warm amber / hot coral with temperature and charging state). All open Buvolic on tap.</p>
+      </article>
+
+      <article class="card">
+        <div class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V7Z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <h3>One-tap security &amp; health check</h3>
+        <p><strong>Since v1.1.9</strong> the Device info card also lists the configured design battery capacity (mAh), and the Seeker edition adds a <strong>Seeker Age Checker</strong> link in Settings → About that opens https://seekercoco.github.io/buvolic/skr.html in your external browser (the app itself still has no <code>INTERNET</code> permission; the link is hidden in the Google Play edition). A single card in the Check tab looks over <strong>10 settings</strong> in about a second: screen lock, USB debugging and developer options, security-patch age, build signing tags, automatic time, battery saver, thermal status, notifications, uptime and battery/storage headroom. Each row is simply <strong>양호 / 권장</strong> — fine or worth a look — with a plain-language hint, never an alarm. Every value is read on the phone at that moment: no permission is requested, nothing is stored, nothing is sent.</p>
+      </article>
+    </div>
+
+    <div class="also" aria-label="Also included">
+      <span class="chip">Light · Dark · Neon (Seeker edition) themes + independent 3D UI switch</span>
+      <span class="chip">English · 한국어 · 简体中文 · 繁體中文 · 日本語</span>
+      <span class="chip">Dead-pixel, touch &amp; multi-touch, stereo speaker, vibration, buttons, sensor-health &amp; security check tab</span>
+      <span class="chip">Free Buvobuddy reactions &amp; expression packs</span>
+      <span class="chip">No ads</span>
+      <span class="chip">No account or sign-in</span>
+      <span class="chip">v1.1.9 · 30 s cable warm-up + stability log · weekly habit report &amp; 30-day heatmap · 4 borderless widgets · optional floating Buvobuddy over other apps · nighttime quiet hours · bubble skins, direct chat &amp; custom buddy name</span>
+      <span class="chip">v1.1.8 · Smart Buddy Q&amp;A + floating bubble · spring-smoothed 3D motion · charging vs 100% hold split · RAM·CPU &amp; deep-sleep check-up · Precision Battery Health Check</span>
+      <span class="chip">v1.1.7 · Precision Battery Health Check (renamed in v1.1.8) · measured capacity (mA × time) · estimated life · 5 Buvobuddy mini-games (30/30 coins, never expire)</span>
+      <span class="chip">v1.1.6 · 47°C critical warning · Neon theme · report card share · 8-bolt halo · 22 new wardrobe items</span>
+    </div>
+    <p class="section-sub" style="margin-top:14px"><strong>New in v1.1.9 — a calmer battery guard, four borderless widgets and a Buvobuddy you can name.</strong> <strong>Charger &amp; cable:</strong> the charger/cable verdict now ignores the first <strong>30 seconds</strong> of every charging session (USB-PD / fast-charge negotiation) and shows “Measuring…” meanwhile; the row is hidden completely while the phone is unplugged (no stale verdict); and a compact stability log under it lists only the moments the verdict actually changed during this charge (time, verdict, average W) — never a line per sample. <strong>Health tab:</strong> a <strong>weekly battery-habit report</strong> for the last 7 local days (time spent plugged in at 100%, 43°C+ exposures, average charge range, weekly care score 0–100 and a fun title such as Battery Guardian, Steady Charger, Heat Watcher or Low-Battery Guard; “Collecting” until there is enough data), and a <strong>30-day temperature &amp; full-charge heatmap</strong> (contribution-graph grid: green well-managed ≤80%, blue 81–99%, yellow 100% hold or below 20%, red 43°C+; tap a day for its reason). The “Show how it’s calculated / Hide details” toggle was removed from the Precision Battery Health Check card. <strong>Check tab:</strong> the design battery capacity (mAh) now appears in Device info. <strong>Widgets:</strong> four new borderless home-screen widgets — <strong>Minimal Ring</strong> (1×1), <strong>Neon HUD</strong> (1×1), <strong>Buvobuddy Mini Card</strong> (2×1: a static snapshot of your current Buvobuddy with name, status, % and ETA pills) and <strong>Status Mood Card</strong> (2×1: a gradient card whose tint follows temperature and charging — cool mint, slate, warm amber, hot coral). All open the app on tap. <strong>Floating Buvobuddy over other apps (opt-in, OFF by default):</strong> the one new permission, <code>SYSTEM_ALERT_WINDOW</code>, is requested only when you switch it on in Settings; the buddy then floats over other apps in the shared size (now four sizes: Tiny 52 dp, Small 64 dp, Medium 86 dp, Large 115 dp), hides itself automatically whenever Buvolic is on screen (using the app’s own activity lifecycle — no usage-stats permission, no app list) and returns when you leave; long-press the buddy to turn it off, or use the notification’s “Hide 10 min” / “Turn off” actions. Some banking or wallet apps block touches while an overlay is shown. <strong>Nighttime quiet hours:</strong> an optional window (default 23:00–07:00, wraps past midnight) during which the range alarms (upper, +10% reminders, lower) stay silent — an alarm that falls in the window is skipped, never delayed or burst-fired when the window ends. The 47°C critical disconnect warning is exempt and keeps following the phone’s ringer mode. <strong>Buvobuddy:</strong> a slimmer, refined speech bubble with a subtle tail and five original, self-drawn skins in the shop (Mint Glass 200P, Cream Cloud 250P, Pixel Retro 300P, Neon Cyber 350P, Gold Prism 500P; Classic free); a <strong>direct chat input</strong> to type questions instead of only tapping chips (real readings for battery %, temperature, power, cable, estimated life, uptime / deep sleep, coins, RAM / CPU; an honest, playful “that’s not my specialty” for anything else); warmer, affectionate lines (tap/ambient remarks and chat replies such as “사랑해” / “love you” / “cute” / “thank you”) with fitting emoji; and a <strong>custom buddy name</strong> — a one-time first-launch dialog (skippable in one tap, no sign-up), rename anytime in the sheet or Settings, shown in the sheet, greeting lines and the Buvobuddy Mini Card (never on the shareable 30-day report card). <strong>Seeker edition only:</strong> a Seeker Age Checker link in Settings → About opens https://seekercoco.github.io/buvolic/skr.html in your browser (the app itself still has no INTERNET permission). Still no <code>INTERNET</code> permission: the declared permissions are the same five plus the optional, default-OFF <code>SYSTEM_ALERT_WINDOW</code>.</p>
+    <p class="section-sub" style="margin-top:14px"><strong>New in v1.1.8 — a Smart Buddy that answers, smoother 3D motion, split charging history and a permission-free device check-up.</strong> <strong>v1.1.8 polish:</strong> the floating Buvobuddy now also speaks on its own now and then — a compact rounded speech bubble (theme-aware, never blocking taps) follows the roaming buddy for about 4.5 s (the first one ~5 s after it appears, then every 18–28 s), shows the live situation or a short quip, sits above the buddy by default, flips below near the top edge and stays clamped inside the screen, and hides immediately while dragging the buddy or while the Buvobuddy sheet is open. The battery health card is renamed <strong>Precision Battery Health Check</strong> (배터리 정밀 수명 체크), appears only on the Health tab right above System status (no longer repeated on Monitor), and its “100% on-device · no cloud” label is removed; the Buvobuddy level card sits above the Ask Buddy chips; the tip jar lists SKR before SOL; the 30-day report card’s 1-year forecast is labelled “1-Year Forecast”. <strong>Smart Buddy:</strong> inside the Buvobuddy sheet a speech bubble describes the situation right now from what the phone actually measured — charging, battery temperature (43°C+ heat and the 47°C critical warning), the on-device estimated life (or “still collecting” while there is not enough data), the personalised full-charge time, mini-game coins (N/30), deep-sleep ratio and reboot advice, and RAM/CPU pressure. Five question chips — <em>How is the battery now?</em>, <em>When do I unplug?</em>, <em>Why is my phone slow?</em>, <em>Time to reboot?</em>, <em>How many coins today?</em> — get an immediate, honest answer from those real readings (missing data says “still collecting”, never an invented number). Tapping the buddy reacts with a quick happy expression (it reverts to your equipped one), a short remark and its jump-and-sparkle motion. 100% on the phone, no cloud, no random numbers. <strong>3D motion upgrade:</strong> the same rigs (root, arms, wings, cape, halo, prop) now run through damped springs — near-critical for the body hop, lightly under-damped for arms and wings, so tap waves and celebrations have natural follow-through — with volume-true squash &amp; stretch, soft charging on/off transitions and a gaze/tilt parallax that trails a drag and catches up. <strong>Charging vs 100% holding:</strong> every charge session now stores the real charging time (below 100%) separately from the time it stayed plugged in at 100%, shown as “Charging X min · at 100% Y min” in the session list, daily rows and calendar day summary (only charging time when there was no holding, and “recorded before split” for older records). <strong>Device check-up (no permission):</strong> two new Monitor-tab cards — <strong>Memory · CPU check-up</strong> (RAM from ActivityManager.MemoryInfo and core clocks from cpufreq; easy labels Relaxed / Normal / Busy / Overload suspected with one tip such as closing unused apps or letting it rest) and <strong>Uptime · deep sleep check-up</strong> (elapsedRealtime − uptimeMillis → deep-sleep time and share, days since the last reboot and a small local daily history; Very good / Normal / Standby drain high / Reboot recommended). Numbers and the exact rule stay inside “See details”. No app names or package lists are ever read, and the same five permissions (no INTERNET) are unchanged.</p>
+    <p class="section-sub" style="margin-top:14px"><strong>New in v1.1.7 — precise current integration and an on-device battery health check.</strong> Buvolic now adds up the charging current itself (<strong>trapezoid integration, mA × time</strong>) and tags screen-off charging separately, so the <strong>Health tab leads with measured capacity (mAh)</strong> instead of the fixed OS charge-counter estimate that some phones (like Seeker firmware) report far too low. If the OS counter runs under 78% of design while the integration says the cell is 18% bigger, Buvolic detects the under-read and shows a small <em>OS reference (may read low)</em> value next to the measured one. When there is not enough integrated data yet, the card honestly says <strong>“Collecting measurements”</strong> — no made-up percentage. A brand-new <strong>Precision Battery Health Check</strong> card (renamed in v1.1.8; shown only on the Health tab right above System status, a few KB) shows: an <strong>estimated life</strong> that fuses four signals with inverse-variance weights (measured capacity, charge-speed trend, resistance trend, and temperature/cycle physics) with a ± range and confidence badge; <strong>personal full-charge time</strong> from a CC/CV curve learned per charger type with an uncertainty band; <strong>life in 6 months · 1 year</strong> from an Arrhenius heat, square-root calendar and depth/fast-charge-weighted cycle model (collecting N/7 days until honest); <strong>standby drain spike check</strong> using a median/MAD robust score; <strong>battery fatigue (resistance) trend</strong> from charging voltage/current steps (approximate); and <strong>what wears your battery</strong> with a contribution breakdown and one concrete habit that improves the one-year outlook. All still with zero <code>INTERNET</code> permission and the same five permissions. Buvobuddy also gains <strong>5 free mini-games</strong> inside its sheet (no new tab): 🎯 Stop at 80%, ⚡ Lightning Catch, 🏃 Buddy Jump, 🔌 Wire Connect and 🔨 Bolt Whack. A daily check-in pays <strong>+3 game coins</strong>; coins keep accumulating with no expiry up to <strong>30/30</strong>; a play costs 1 coin and pays up to 5P (30 coins → up to 150P a day); with 0 coins every game stays open as free practice with no points. Entry is 0P and losing points is impossible.</p>
+    <p class="section-sub" style="margin-top:14px"><strong>New in v1.1.6:</strong> the <strong>47°C critical disconnect warning</strong> while charging (follows the ringer mode: silent = nothing, vibrate = 3 pulses, normal = 3 sounds + 3 pulses; below-44°C hysteresis, 10-minute cooldown, one alert per crossing); the Health hot-exposure counter is unified at <strong>43°C</strong>; the duplicate background-monitoring switch is removed from the Charge tab (Settings → Background keep-alive carries the full explanation); the Monitor tab adds <strong>voltage (mV), current (mA), charger type, screen-off standby drain (%/h), today’s peak charging W and 43°C+ dwell time</strong>; the Check tab adds a <strong>multi-touch test</strong> that shows every touch point, its ID and the highest simultaneous finger count; <strong>three themes — Light, Dark and Neon</strong> (deep navy #080C1A → #100C22 with mint #26F0B2 → cyan #38D4FF → purple #A85FFF gradient accents, offered in the Seeker edition only; the 3D UI switch stays independent); the <strong>30-day report card</strong> picture shared through Android’s share sheet with a one-time <strong>+100P</strong> for the first card; and the Buvobuddy expansion above. Everything from v1.1.5 (actual capacity mission with one-time +200P, 50%+ estimated health, upper alarm repeat 1× · 3× · 5×) and earlier is unchanged, still with the same five permissions and zero <code>INTERNET</code> permission.</p>
+  </section>
+
+  <section id="privacy" aria-labelledby="privacy-title">
+    <div class="band">
+      <div>
+        <p class="kicker">Security by absence</p>
+        <h2 id="privacy-title">No INTERNET permission. Nothing to send.</h2>
+        <p>Buvolic does not declare the Android <code>INTERNET</code> permission. That is not a setting you have to trust — without the permission the operating system blocks any network connection the app could attempt.</p>
+        <p>Everything is stored locally on your device: settings, alarm ranges, charge sessions, calendar history, Buvobuddy check-ins, points, expression packs, unlocked items and Lucky Capsule tickets. There is no analytics, no advertising SDK and no account.</p>
+        <p><a href="privacy.html">Read the full Privacy Policy →</a></p>
+      </div>
+      <div>
+        <div class="zero">0</div>
+        <p>network permissions · 0 trackers · 0 accounts</p>
+        <table class="perm-table" aria-label="Permissions declared by Buvolic">
+          <thead><tr><th>Permission</th><th>Why it is needed</th></tr></thead>
+          <tbody>
+            <tr><td>FOREGROUND_SERVICE</td><td>Keeps battery monitoring running while the screen is off</td></tr>
+            <tr><td>FOREGROUND_SERVICE_SPECIAL_USE</td><td>Declares the continuous battery-monitoring service type on Android 14+</td></tr>
+            <tr><td>POST_NOTIFICATIONS</td><td>Shows charge-range alarms and a silent status banner</td></tr>
+            <tr><td>RECEIVE_BOOT_COMPLETED</td><td>Restores your alarms after a reboot</td></tr>
+            <tr><td>VIBRATE</td><td>Vibrates on alarms when your sound profile is silent or vibrate</td></tr>
+            <tr><td>SYSTEM_ALERT_WINDOW</td><td><strong>Optional, OFF by default</strong> — requested only when you switch on “Floating Buvobuddy over other apps”; lets that one floating buddy stay on top of other apps. Without it the app works normally.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="section-head">
+      <p class="kicker">FAQ</p>
+      <h2 id="faq-title">Questions people ask before installing</h2>
+    </div>
+    <div class="faq-list">
+      <details open>
+        <summary>What is the best battery charge-range alarm app for the Solana Seeker?</summary>
+        <p>Buvolic is built for the Solana Seeker and other Android phones. It rings when the battery reaches your upper limit (for example 80%), gives +10% reminders if the phone stays plugged in, rings again when it drops to your lower limit, and warns at 47°C while charging. It adds exact charging power (W), temperature, battery-health estimates, a weekly habit report, a 30-day heatmap and widgets — and it declares no <code>INTERNET</code> permission, so everything stays on your phone.</p>
+      </details>
+      <details>
+        <summary>Does Buvolic use the INTERNET permission?</summary>
+        <p>No. Buvolic does not declare the Android <code>INTERNET</code> permission, so Android blocks any network connection the app could attempt. There is no cloud, no account, no analytics and no ads. Settings, charge records, check-in data and your custom Buvobuddy name stay in the app&#39;s private storage on this phone.</p>
+      </details>
+      <details>
+        <summary>Why does the Seeker or my Android phone report about 65% battery health?</summary>
+        <p>Some phones (including Seeker firmware) report an OS charge-counter capacity far lower than the real cell, which makes the health percentage look too low. Buvolic therefore integrates the charging current itself (mA × time) to show a measured capacity next to the OS reference value, flags when the OS is under-reporting, and only estimates everyday health from charge sessions of 50% or more. Until enough data is collected it honestly says it is collecting instead of showing a made-up percentage.</p>
+      </details>
+      <details>
+        <summary>Is the “Display over other apps” (SYSTEM_ALERT_WINDOW) permission required?</summary>
+        <p>No. It is optional and <strong>OFF by default</strong>. Buvolic only asks for it when you switch on “Floating Buvobuddy over other apps” in Settings. Without it the app works completely normally. While the option is on, the floating buddy hides itself automatically whenever Buvolic is on screen, and you can long-press it or use the notification’s Hide 10 min / Turn off actions. Some banking or wallet apps block touches while an overlay is shown, so turn it off if one stops responding.</p>
+      </details>
+      <details>
+        <summary>Which permissions does Buvolic declare?</summary>
+        <p>Five for its alarms and monitoring — <code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_SPECIAL_USE</code>, <code>POST_NOTIFICATIONS</code>, <code>RECEIVE_BOOT_COMPLETED</code> and <code>VIBRATE</code> — plus the optional, default-OFF <code>SYSTEM_ALERT_WINDOW</code> for the opt-in floating Buvobuddy. It does not request <code>INTERNET</code>, location, contacts, storage, camera, microphone, SMS, usage-stats or app-list permissions.</p>
+      </details>
+      <details>
+        <summary>Will the nighttime quiet hours make my delayed alarms ring all at once in the morning?</summary>
+        <p>No. The quiet window (default 23:00–07:00, wraps past midnight) applies only to the range alarms: upper, +10% reminders and lower. An alarm that falls inside the window is skipped, not delayed, and the app tracks it as already handled — so nothing bursts out when the window ends. The 47°C critical disconnect warning is exempt and keeps following the phone&#39;s ringer mode.</p>
+      </details>
+      <details>
+        <summary>Does Buvolic send my battery data anywhere?</summary>
+        <p>No. The app has no <code>INTERNET</code> permission, no tracker libraries and no account. Battery readings, monitor summaries, health estimates and Buvobuddy progress stay on the device. A local backup you export in Settings is encrypted and locked to that specific device, and you choose where the file goes.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-title">
+    <div class="contact">
+      <div>
+        <h2 id="contact-title">Questions, bug reports or feature requests?</h2>
+        <p>Send a message and we will get back to you.</p>
+        <p style="margin-top:10px">On a Seeker? <a href="solanadappstore://details?id=com.buvolic.app">Open Buvolic on the Solana dApp Store →</a></p>
+      </div>
+      <div class="mail"><a href="mailto:gmppqqmg@gmail.com">gmppqqmg@gmail.com</a></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© 2026 Buvolic. Built for Android 14+ (arm64-v8a) and the Solana Seeker.</div>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

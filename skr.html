@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Seeker Age Checker — Buvolic</title>
+<meta name="description" content="Enter your Seeker ID (.skr name) or a Solana wallet address to see your Seeker start date and D+N day count, estimated from on-chain wallet minting records. No wallet connection or signature; everything runs in your browser.">
+<meta name="theme-color" content="#05070d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Seeker Age Checker — Buvolic">
+<meta property="og:description" content="Estimated from wallet minting history · Buvolic · Queried directly from your browser through free public Solana RPCs · no account · nothing stored on a server">
+<meta name="twitter:card" content="summary">
+<style>
+  :root {
+    --bg: #05070d;
+    --bg-2: #080c17;
+    --surface: rgba(13, 19, 34, .82);
+    --surface-2: rgba(17, 25, 44, .65);
+    --border: rgba(120, 170, 255, .14);
+    --border-strong: rgba(120, 190, 255, .30);
+    --text: #e7eefb;
+    --muted: #93a4c0;
+    --cyan: #4de3ff;
+    --violet: #a46bff;
+    --mint: #5cf2c8;
+    --bad: #ff7a8a;
+    --radius: 18px;
+    --maxw: 920px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(36, 145, 210, .20), transparent 60%),
+      radial-gradient(800px 520px at 96% 12%, rgba(105, 55, 205, .22), transparent 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 8px; }
+  .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(5, 7, 13, .80); border-bottom: 1px solid var(--border); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; padding: 8px 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 800; letter-spacing: .2px; font-size: 1.08rem; }
+  .brand:hover { text-decoration: none; }
+  .brand svg { width: 28px; height: 28px; display: block; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-link { color: var(--muted); font-size: .88rem; font-weight: 600; }
+  .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--surface-2); }
+  .lang button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .8rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .lang button[aria-pressed="true"] { background: linear-gradient(135deg, rgba(77, 227, 255, .22), rgba(164, 107, 255, .22)); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+
+  /* Hero */
+  .hero { padding: 46px 0 20px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 5px 12px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--cyan); font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: rgba(77, 227, 255, .06); }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+  h1 { margin: 0 0 8px; font-size: clamp(2rem, 6.5vw, 3.3rem); line-height: 1.1; letter-spacing: -.02em; font-weight: 850; }
+  .tagline { margin: 0 0 14px; font-size: clamp(1rem, 2.4vw, 1.18rem); font-weight: 700; color: #cfe0f7; }
+  .lede { margin: 0; color: var(--muted); max-width: 66ch; font-size: .97rem; }
+
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .search { padding: 20px; }
+  .search label { display: block; font-weight: 700; font-size: .95rem; margin-bottom: 8px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="text"], input[type="date"] { flex: 1 1 240px; min-width: 0; width: 100%; background: rgba(5, 9, 18, .85); border: 1px solid var(--border-strong); border-radius: 12px; color: var(--text); font: inherit; font-size: 1rem; padding: 12px 14px; color-scheme: dark; }
+  .calc-row .field input[type="date"] { flex: 0 0 auto; }
+  input::placeholder { color: #64748f; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 12px; font-weight: 750; font-size: .95rem; border: 1px solid var(--border-strong); color: var(--text); background: var(--surface); cursor: pointer; font-family: inherit; transition: border-color .15s ease, transform .15s ease; }
+  .btn:hover { text-decoration: none; border-color: var(--cyan); transform: translateY(-1px); }
+  .btn[disabled] { opacity: .6; cursor: progress; transform: none; }
+  .btn.primary { background: linear-gradient(135deg, #35c9f2, #7c6bff); border-color: transparent; color: #04101c; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .linkbtn { background: none; border: 0; color: var(--cyan); font: inherit; font-size: .86rem; font-weight: 650; cursor: pointer; padding: 4px 0; }
+  .linkbtn:hover { text-decoration: underline; }
+  .under { margin-top: 8px; }
+  .hint { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+
+  /* Output */
+  .output { margin-top: 16px; }
+  .result.ok { border-color: var(--border-strong); box-shadow: 0 0 60px rgba(64, 190, 255, .10), inset 0 0 40px rgba(120, 90, 255, .06); padding: 22px; }
+  .result.err { padding: 22px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(92, 242, 200, .35); background: rgba(92, 242, 200, .08); color: var(--mint); font-size: .78rem; font-weight: 750; letter-spacing: .01em; }
+  .badge.bad { border-color: rgba(255, 122, 138, .4); background: rgba(255, 122, 138, .08); color: var(--bad); }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+  .res-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .res-name { margin: 14px 0 2px; }
+  .domain { margin: 0; font-size: clamp(1.5rem, 4.6vw, 2rem); font-weight: 850; letter-spacing: -.01em; word-break: break-all; }
+  .owner { margin: 4px 0 0; color: var(--muted); font-size: .86rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; }
+  .copybtn { border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); border-radius: 8px; font: inherit; font-size: .74rem; font-weight: 700; padding: 2px 8px; cursor: pointer; }
+  .copybtn:hover { color: var(--text); border-color: var(--cyan); }
+  .dnum { margin: 18px 0 4px; text-align: center; padding: 18px 12px 16px; border-radius: 16px; border: 1px solid var(--border); background: radial-gradient(400px 180px at 50% 0%, rgba(77, 227, 255, .10), transparent 70%), rgba(6, 10, 20, .6); }
+  .big { font-size: clamp(3rem, 13vw, 4.8rem); font-weight: 900; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .dcap { margin-top: 8px; font-weight: 750; font-size: .96rem; color: #cfe0f7; }
+  .dcap2 { margin-top: 2px; color: var(--muted); font-size: .8rem; }
+  .facts { margin: 18px 0 0; display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--border); }
+  .facts > div { display: grid; grid-template-columns: minmax(110px, 38%) minmax(0, 1fr); gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--border); }
+  .facts dt { color: var(--muted); font-size: .84rem; margin: 0; }
+  .facts dd { margin: 0; font-size: .9rem; word-break: break-word; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .actions .btn { font-size: .86rem; padding: 10px 14px; }
+  .note { margin: 14px 0 0; color: var(--muted); font-size: .8rem; border-left: 2px solid var(--border-strong); padding-left: 10px; }
+  .result.err h2 { margin: 12px 0 8px; font-size: 1.25rem; }
+  .result.err p { margin: 0 0 8px; color: #cdd9ee; font-size: .94rem; }
+  .result.err .detail { color: var(--muted); font-size: .82rem; word-break: break-word; }
+  .loading { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .92rem; padding: 18px 22px; }
+  .spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(120, 190, 255, .25); border-top-color: var(--cyan); animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Sections */
+  section.block { padding: 44px 0 0; }
+  .kicker { margin: 0 0 6px; color: var(--cyan); font-weight: 750; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { font-size: clamp(1.35rem, 3.6vw, 1.7rem); letter-spacing: -.01em; line-height: 1.25; margin: 0; }
+  .section-sub { margin: 8px 0 18px; color: var(--muted); max-width: 66ch; font-size: .94rem; }
+  .calc .sub { margin: 8px 0 14px; color: var(--muted); font-size: .92rem; }
+  .calc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .calc-row .field { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .calc-row label { font-size: .86rem; color: var(--muted); font-weight: 650; }
+  .calc-out { margin-top: 14px; }
+  .calc-res { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; background: rgba(6, 10, 20, .6); }
+  .big2 { font-size: clamp(1.9rem, 8vw, 2.6rem); font-weight: 900; font-variant-numeric: tabular-nums; background: linear-gradient(135deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.05; }
+  .calc-res p { margin: 6px 0 0; color: var(--muted); font-size: .86rem; }
+  .calc-res p strong { color: #cfe0f7; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .tile .ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; border: 1px solid var(--border-strong); background: rgba(77, 227, 255, .07); color: var(--cyan); margin-bottom: 10px; }
+  .tile .ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tile h3 { margin: 0 0 5px; font-size: 1rem; }
+  .tile p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+  details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 16px; margin-bottom: 10px; }
+  details.faq summary { cursor: pointer; padding: 14px 0; font-weight: 750; font-size: .95rem; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: "+"; color: var(--cyan); font-size: 1.2rem; font-weight: 700; line-height: 1; }
+  details.faq[open] summary::after { content: "–"; }
+  details.faq p { margin: 0 0 14px; color: var(--muted); font-size: .9rem; }
+
+  .appcard { margin-top: 18px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 20px; background: linear-gradient(135deg, rgba(53, 201, 242, .08), rgba(124, 107, 255, .10)), var(--surface); }
+  .appcard h2 { margin: 0 0 4px; font-size: 1.3rem; }
+  .appcard p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+  footer { margin-top: 56px; border-top: 1px solid var(--border); padding: 22px 0 34px; color: var(--muted); font-size: .82rem; }
+  .foot { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .foot nav { display: flex; gap: 16px; flex-wrap: wrap; }
+  .foot a { color: var(--muted); }
+  .disclaimer { margin: 10px 0 0; font-size: .76rem; color: #6f7f9c; }
+
+  /* Share card */
+  .share-box { margin-top: 14px; padding: 13px 14px; border: 1px solid var(--border-strong); border-radius: 14px; background: rgba(77, 227, 255, .05); display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+  .share-box .btn { font-size: .86rem; padding: 10px 14px; }
+  .share-priv { margin: 0; color: var(--muted); font-size: .78rem; flex: 1 1 180px; min-width: 0; }
+  .share-box.calc-share { margin-top: 12px; }
+
+  .modal[hidden] { display: none; }
+  .modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(3, 5, 10, .80); backdrop-filter: blur(8px); overflow-y: auto; }
+  .modal-card { width: min(680px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: #0a101f; border: 1px solid var(--border-strong); border-radius: 18px; padding: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 2px 10px; }
+  .modal-head h3 { margin: 0; font-size: 1rem; }
+  .modal-x { font-size: .78rem; padding: 4px 10px; }
+  .modal-card img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); background: #05070d; }
+  .modal-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .modal-actions .btn { font-size: .88rem; padding: 10px 14px; }
+  .modal-actions .spacer { flex: 1 1 auto; }
+  .share-opt { display: inline-flex; align-items: center; gap: 7px; font-size: .84rem; font-weight: 650; color: #cfe0f7; cursor: pointer; }
+  .share-opt input { width: 16px; height: 16px; margin: 0; accent-color: #4de3ff; cursor: pointer; }
+  .share-hint { margin: 10px 2px 0; color: var(--muted); font-size: .78rem; }
+  body.modal-open { overflow: hidden; }
+
+  /* Battery tips */
+  .tips { margin-top: 26px; }
+  .tips-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  .tips-list li { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .tips-list .num { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 850; font-size: .86rem; color: #04101c; background: linear-gradient(135deg, #4de3ff, #a46bff); margin-top: 2px; }
+  .tips-list h3 { margin: 0 0 3px; font-size: .98rem; }
+  .tips-list p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+  @media (max-width: 640px) {
+    .modal { padding: 8px; }
+    .modal-card { padding: 10px; border-radius: 14px; }
+    .modal-actions { gap: 8px; }
+    .modal-actions .spacer { display: none; }
+    .tips-list li { padding: 13px 14px; gap: 12px; }
+
+    .hero { padding: 30px 0 16px; }
+    .card, .result.ok, .result.err { padding: 16px; }
+    .facts > div { grid-template-columns: 1fr; gap: 1px; }
+    .nav-link { display: none; }
+    .nav { gap: 8px; }
+    .brand { font-size: 1rem; gap: 7px; }
+    .brand svg { width: 24px; height: 24px; }
+    .lang { padding: 2px; }
+    .lang button { font-size: .74rem; padding: 5px 8px; }
+  }
+  @media (max-width: 360px) {
+    .wrap { padding: 0 12px; }
+    .nav { padding: 8px 12px; }
+    .brand { font-size: .92rem; gap: 5px; }
+    .brand svg { width: 21px; height: 21px; }
+    .lang button { font-size: .68rem; padding: 4px 6px; }
+  }
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://seekercoco.github.io/buvolic/" aria-label="Buvolic">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5cf2c8"/><stop offset=".5" stop-color="#4de3ff"/><stop offset="1" stop-color="#a46bff"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 4 55 13v18c0 14-9.3 23.5-23 29C18.3 54.5 9 45 9 31V13Z" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M35 16 22 36h9l-3 14 14-21h-9Z" fill="url(#lg)"/>
+      </svg>
+      Buvolic
+    </a>
+    <div class="nav-right">
+      <div class="lang" role="group" aria-label="Language" data-i18n-aria="lang.label">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+        <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">Buvolic · Seeker Age Checker</span></p>
+    <h1 data-i18n="h1">Seeker Age Checker</h1>
+    <p class="tagline" data-i18n="tagline">Estimated from wallet minting history · Buvolic</p>
+    <p class="lede" data-i18n="lede">Enter the .skr name you created for your Seeker ID to read the creation (mint) time recorded on-chain and get your start date and D+N. Or enter a Solana wallet address to look up its primary .skr name. No wallet connection or signature needed.</p>
+  </section>
+
+  <section class="card search" aria-labelledby="searchLabel">
+    <form id="checkForm" autocomplete="off" novalidate>
+      <label id="searchLabel" for="q" data-i18n="form.label">.skr name or Solana wallet address</label>
+      <div class="row">
+        <input id="q" name="q" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. @@@@.skr or a wallet address" data-i18n-ph="form.ph" aria-describedby="formHint">
+        <button id="go" class="btn primary" type="submit"><span id="goLabel" data-i18n="form.btn">Check</span></button>
+      </div>
+    </form>
+    <p id="formHint" class="hint" data-i18n="form.hint">Queried directly from your browser through free public Solana RPCs · no account · nothing stored on a server</p>
+  </section>
+
+  <div id="output" class="output" aria-live="polite"></div>
+
+  <section class="card calc" id="calc" aria-labelledby="calcTitle" style="margin-top:18px">
+    <p class="kicker" data-i18n="calc.kicker">Manual calculation</p>
+    <h2 id="calcTitle" data-i18n="calc.h2">Calculate D+N from a date</h2>
+    <p class="sub" data-i18n="calc.sub">If the automatic lookup is blocked, or you found the start date in an explorer, enter that date to get D+N for today.</p>
+    <form id="calcForm" class="calc-row" novalidate>
+      <div class="field">
+        <label for="startDate" data-i18n="calc.label">Start date (KST)</label>
+        <input type="date" id="startDate" name="startDate">
+      </div>
+      <button class="btn" type="submit" data-i18n="calc.btn">Calculate</button>
+    </form>
+    <div id="calcOut" class="calc-out" aria-live="polite"></div>
+    <p class="hint" data-i18n="calc.hint">The start date itself is D+0, and the count increases by one at each midnight (KST).</p>
+  </section>
+
+  <section class="block" id="safety">
+    <p class="kicker" data-i18n="safe.kicker">Safety &amp; privacy</p>
+    <h2 data-i18n="safe.h2">Lines we keep for your wallet and privacy</h2>
+    <div class="grid" style="margin-top:18px">
+      <div class="tile">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V7Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3 data-i18n="safe.1t">No wallet connection or signature</h3>
+        <p data-i18n="safe.1d">This page never connects to a wallet app and never asks for a signature. It only reads public on-chain data.</p>
+      </div>
+      <div class="tile">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8 2 2-2 2 2 2-3 3-2-2-2 2"/></svg></div>
+        <h3 data-i18n="safe.2t">Never type a seed phrase or private key</h3>
+        <p data-i18n="safe.2d">Do not share it with anyone who asks. This page never asks for a seed phrase or private key under any circumstances.</p>
+      </div>
+      <div class="tile">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M3 3l18 18"/></svg></div>
+        <h3 data-i18n="safe.3t">No server, no storage</h3>
+        <p data-i18n="safe.3d">Lookups run directly in your browser against free public Solana RPCs. We have no server, logs, cookies or tracking, and your input is not saved anywhere.</p>
+      </div>
+      <div class="tile">
+        <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3 data-i18n="safe.4t">It is an estimate</h3>
+        <p data-i18n="safe.4d">The start date from the mint record is an estimate and may differ from the date the device was actually unboxed or resold.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <p class="kicker" data-i18n="faq.kicker">How it works</p>
+    <h2 data-i18n="faq.h2">What is this based on?</h2>
+    <div style="margin-top:18px">
+      <details class="faq">
+        <summary data-i18n="faq.q1">Which record does it read?</summary>
+        <p data-i18n="faq.a1">A .skr name is an on-chain account of the AllDomains name service. Its header stores the time the name was created (createdAt, Unix seconds), which equals the creation transaction time. This page shows that value as-is.</p>
+      </details>
+      <details class="faq">
+        <summary data-i18n="faq.q2">What if I enter a wallet address?</summary>
+        <p data-i18n="faq.a2">It finds the .skr name that wallet chose as its primary name and reads the creation time of the same name account. If no primary name is set, it tells you there is no name to look up. (Free public RPCs do not allow listing every name a wallet owns in one request.)</p>
+      </details>
+      <details class="faq">
+        <summary data-i18n="faq.q3">Is it free? Any cost?</summary>
+        <p data-i18n="faq.a3">This is a static page with no server cost and no API key. Lookups are sent by your browser to free public Solana RPCs, so there is nothing to pay. The trade-off is that a free RPC can be congested and fail temporarily.</p>
+      </details>
+      <details class="faq">
+        <summary data-i18n="faq.q4">Why the explorer links and manual calculator?</summary>
+        <p data-i18n="faq.a4">If the free public RPCs are blocked, you can open the name account in an explorer to read its creation time yourself, or type the start date into the calculator to get D+N.</p>
+      </details>
+      <details class="faq">
+        <summary data-i18n="faq.q5">How is this related to the Buvolic app?</summary>
+        <p data-i18n="faq.a5">Buvolic itself is an offline battery app with zero INTERNET permission. This page keeps that promise by moving the Seeker start-date check into an external browser page.</p>
+      </details>
+      <details class="faq">
+        <summary data-i18n="faq.q6">I do not remember my .skr name</summary>
+        <p data-i18n="faq.a6">Check the Seeker ID card in your Seed Vault Wallet, or enter your wallet address. If you have set a primary name, the wallet address alone is enough.</p>
+      </details>
+    </div>
+
+    <div class="tips" id="tips">
+      <p class="kicker" data-i18n="tips.kicker">Battery care</p>
+      <h2 data-i18n="tips.h2">3 battery &amp; charging tips</h2>
+      <ol class="tips-list">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <div>
+            <h3 data-i18n="tips.1t">Keep to the 20–80% range</h3>
+            <p data-i18n="tips.1d">Avoiding a full 100% charge and a drain to 0% in daily use slows battery wear.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <div>
+            <h3 data-i18n="tips.2t">Avoid charging while hot</h3>
+            <p data-i18n="tips.2d">Charging while gaming or running heavy apps, or when the phone is around 40°C, shortens battery life quickly.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <div>
+            <h3 data-i18n="tips.3t">Cut back on overnight full-charge idling</h3>
+            <p data-i18n="tips.3d">Reduce the habit of leaving the phone plugged in at 100% all night — or use Buvolic’s charge-range alarm to manage it easily.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="appcard">
+      <div>
+        <p class="kicker" data-i18n="app.kicker">Buvolic</p>
+        <h2 data-i18n="app.h2">Battery charge-range alarm &amp; health monitor</h2>
+        <p data-i18n="app.d">Android 14+ · Solana Seeker · zero INTERNET permission · no ads, no account · all data stays on your device.</p>
+      </div>
+      <a class="btn" href="https://seekercoco.github.io/buvolic/" data-i18n="app.btn">About Buvolic</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div data-i18n="foot.copy">© 2026 Buvolic · Seeker Age Checker (public on-chain data viewer)</div>
+      <nav aria-label="Footer" data-i18n-aria="foot.nav">
+        <a href="https://seekercoco.github.io/buvolic/" data-i18n="foot.home">Buvolic home</a>
+        <a href="https://seekercoco.github.io/buvolic/privacy.html" data-i18n="foot.priv">Privacy Policy</a>
+        <a href="https://seekercoco.github.io/buvolic/terms.html" data-i18n="foot.terms">Terms of Use</a>
+      </nav>
+    </div>
+    <p class="disclaimer" data-i18n="foot.disclaimer">Not affiliated with Solana Mobile. Solana, Seeker and related marks belong to their respective owners.</p>
+  </div>
+</footer>
+
+<div class="modal" id="shareModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-head">
+      <h3 id="shareTitle" data-i18n="share.previewTitle">Share card preview</h3>
+      <button type="button" class="copybtn modal-x" data-share-close data-i18n="share.close">Close</button>
+    </div>
+    <img id="shareImg" alt="">
+    <div class="modal-actions">
+      <label class="share-opt" id="shareNameOpt"><input type="checkbox" id="shareShowName" checked> <span data-i18n="share.showName">Show .skr name</span></label>
+      <span class="spacer"></span>
+      <a id="shareDownload" class="btn primary" download="buvolic-seeker-age.png" data-i18n="share.download">Download PNG</a>
+      <button type="button" class="btn" data-share-close data-i18n="share.close">Close</button>
+    </div>
+    <p class="share-hint" data-i18n="share.hint">On phones, you can also long-press the image to save it.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   Public on-chain constants (Solana mainnet, AllDomains / TLD House)
+   ============================================================ */
+var ANS_PROGRAM = 'ALTNSZ46uaAUU7XUV6awvdorLGqAsPwa9shm7h4uP2FK';   // AllDomains name service
+var SKR_PARENT  = 'F3A8kuikEiu6k2399oSJ1PWfcJYDHqpwoQ2e8psSDNuF';   // parent name account of every .skr name
+var TLD_HOUSE   = 'TLDHkysf5pCnKsVA4gXpNvmy7psXLPEu4LAdDJthT9S';   // TLD House (main-domain accounts)
+var MAIN_DOMAIN_DISC = [109, 239, 227, 199, 98, 226, 66, 175];
+
+/* Free public RPC endpoints (no API key). Tried in order. */
+var RPC_ENDPOINTS = [
+  { url: 'https://solana-rpc.publicnode.com', host: 'solana-rpc.publicnode.com' },
+  { url: 'https://solana.publicnode.com', host: 'solana.publicnode.com' },
+  { url: 'https://api.zan.top/solana-mainnet', host: 'api.zan.top' },
+  { url: 'https://api.mainnet-beta.solana.com', host: 'api.mainnet-beta.solana.com' }
+];
+var REQUEST_TIMEOUT_MS = 9000;
+var KST_OFFSET_MS = 9 * 3600 * 1000;
+
+/* ============================================================
+   Strings (ko / en)
+   ============================================================ */
+var STR = {
+  en: {
+    'doc.title': 'Seeker Age Checker — Buvolic',
+    'doc.desc': 'Enter your Seeker ID (.skr name) or a Solana wallet address to see your Seeker start date and D+N day count, estimated from on-chain wallet minting records. No wallet connection or signature; everything runs in your browser.',
+    'nav.home': 'Buvolic',
+    'lang.label': 'Language',
+    'eyebrow': 'Buvolic · Seeker Age Checker',
+    'h1': 'Seeker Age Checker',
+    'tagline': 'Estimated from wallet minting history · Buvolic',
+    'lede': 'Enter the .skr name you created for your Seeker ID to read the creation (mint) time recorded on-chain and get your start date and D+N. Or enter a Solana wallet address to look up its primary .skr name. No wallet connection or signature needed.',
+    'form.label': '.skr name or Solana wallet address',
+    'form.ph': 'e.g. @@@@.skr or a wallet address',
+    'form.btn': 'Check',
+    'form.btnLoading': 'Checking…',
+    'form.hint': 'Queried directly from your browser through free public Solana RPCs · no account · nothing stored on a server',
+    'form.busy': 'Checking the on-chain record…',
+
+    'res.badge': 'On-chain record verified',
+    'res.badgeViaWallet': 'Verified via the wallet’s primary .skr name',
+    'res.labelD': 'Start date from the mint record (D+N)',
+    'res.dCaption': 'Mint day is D+0 · counted in KST (UTC+9)',
+    'res.utc': 'Mint time (UTC)',
+    'res.kst': 'Mint time (KST)',
+    'res.elapsed': 'Elapsed',
+    'res.expires': 'Expires',
+    'res.never': 'Never (permanent)',
+    'res.owner': 'Wallet',
+    'res.account': 'On-chain name account',
+    'res.endpoint': 'RPC used',
+    'res.openSolscan': 'Open on Solscan',
+    'res.openExplorer': 'Open on Solana Explorer',
+    'res.openWallet': 'Open wallet',
+    'res.copy': 'Copy',
+    'res.copied': 'Copied',
+    'res.elapsedFmt': '{d} days · {b} · ~{yr} yr',
+    'res.note': 'The start date from the mint record is an estimate and may differ from the date the device was actually unboxed or resold.',
+
+    'err.title': 'Could not look it up',
+    'err.invalid': 'Enter a .skr name (e.g. @@@@.skr) or a Solana wallet address.',
+    'err.invalidDomain': 'This tool only checks .skr names. Please enter a name that ends with .skr.',
+    'err.notFound': 'This .skr name is not registered yet or has expired.',
+    'err.notSkr': 'That address is not a .skr name account.',
+    'err.expired': 'This .skr name has expired.',
+    'err.noPrimary': 'This wallet has no primary .skr name set. Free public RPCs do not allow listing every name a wallet owns at once, so please enter the .skr name directly.',
+    'err.otherTld': 'This wallet’s primary name is not .skr ({tld}). Please enter the .skr name directly.',
+    'err.stale': 'The .skr name set as primary is not owned by this wallet right now. Please enter the .skr name directly.',
+    'err.rpc': 'Could not reach the free public RPCs. Try again in a moment, or open one of the explorer links below to check directly.',
+    'err.explorerHint': 'Check directly in an explorer',
+    'err.explorerNote': 'If the free public RPCs are blocked, you can still read the name account’s creation time in an explorer.',
+    'err.retry': 'Try again',
+
+    'calc.kicker': 'Manual calculation',
+    'calc.h2': 'Calculate D+N from a date',
+    'calc.sub': 'If the automatic lookup is blocked, or you found the start date in an explorer, enter that date to get D+N for today.',
+    'calc.label': 'Start date (KST)',
+    'calc.btn': 'Calculate',
+    'calc.todayWord': 'today',
+    'calc.resLine': '{d} days elapsed · {b} · ~{yr} yr',
+    'calc.todayIs': 'Today is the start date (D+0).',
+    'calc.negative': 'That date is in the future — {n} days to go.',
+    'calc.hint': 'The start date itself is D+0, and the count increases by one at each midnight (KST).',
+
+    'safe.kicker': 'Safety & privacy',
+    'safe.h2': 'Lines we keep for your wallet and privacy',
+    'safe.1t': 'No wallet connection or signature',
+    'safe.1d': 'This page never connects to a wallet app and never asks for a signature. It only reads public on-chain data.',
+    'safe.2t': 'Never type a seed phrase or private key',
+    'safe.2d': 'Do not share it with anyone who asks. This page never asks for a seed phrase or private key under any circumstances.',
+    'safe.3t': 'No server, no storage',
+    'safe.3d': 'Lookups run directly in your browser against free public Solana RPCs. We have no server, logs, cookies or tracking, and your input is not saved anywhere.',
+    'safe.4t': 'It is an estimate',
+    'safe.4d': 'The start date from the mint record is an estimate and may differ from the date the device was actually unboxed or resold.',
+
+    'faq.kicker': 'How it works',
+    'faq.h2': 'What is this based on?',
+    'faq.q1': 'Which record does it read?',
+    'faq.a1': 'A .skr name is an on-chain account of the AllDomains name service. Its header stores the time the name was created (createdAt, Unix seconds), which equals the creation transaction time. This page shows that value as-is.',
+    'faq.q2': 'What if I enter a wallet address?',
+    'faq.a2': 'It finds the .skr name that wallet chose as its primary name and reads the creation time of the same name account. If no primary name is set, it tells you there is no name to look up. (Free public RPCs do not allow listing every name a wallet owns in one request.)',
+    'faq.q3': 'Is it free? Any cost?',
+    'faq.a3': 'This is a static page with no server cost and no API key. Lookups are sent by your browser to free public Solana RPCs, so there is nothing to pay. The trade-off is that a free RPC can be congested and fail temporarily.',
+    'faq.q4': 'Why the explorer links and manual calculator?',
+    'faq.a4': 'If the free public RPCs are blocked, you can open the name account in an explorer to read its creation time yourself, or type the start date into the calculator to get D+N.',
+    'faq.q5': 'How is this related to the Buvolic app?',
+    'faq.a5': 'Buvolic itself is an offline battery app with zero INTERNET permission. This page keeps that promise by moving the Seeker start-date check into an external browser page.',
+    'faq.q6': 'I do not remember my .skr name',
+    'faq.a6': 'Check the Seeker ID card in your Seed Vault Wallet, or enter your wallet address. If you have set a primary name, the wallet address alone is enough.',
+
+    'app.kicker': 'Buvolic',
+    'app.h2': 'Battery charge-range alarm & health monitor',
+    'app.d': 'Android 14+ · Solana Seeker · zero INTERNET permission · no ads, no account · all data stays on your device.',
+    'app.btn': 'About Buvolic',
+
+    'share.btn': 'Save Share Card',
+    'share.priv': 'Wallet address is never included in the image.',
+    'share.previewTitle': 'Share card preview',
+    'share.showName': 'Show .skr name',
+    'share.download': 'Download PNG',
+    'share.close': 'Close',
+    'share.hint': 'On phones, you can also long-press the image to save it.',
+    'share.imgAlt': 'Share card: {big}',
+    'share.user': 'Seeker User',
+    'share.mintLine': 'Mint date: {kst} KST · {utc} UTC',
+    'share.calcStart': 'Start date: {iso} (KST)',
+    'share.est': 'Estimated from wallet minting history',
+
+    'tips.kicker': 'Battery care',
+    'tips.h2': '3 battery & charging tips',
+    'tips.1t': 'Keep to the 20–80% range',
+    'tips.1d': 'Avoiding a full 100% charge and a drain to 0% in daily use slows battery wear.',
+    'tips.2t': 'Avoid charging while hot',
+    'tips.2d': 'Charging while gaming or running heavy apps, or when the phone is around 40°C, shortens battery life quickly.',
+    'tips.3t': 'Cut back on overnight full-charge idling',
+    'tips.3d': 'Reduce the habit of leaving the phone plugged in at 100% all night — or use Buvolic’s charge-range alarm to manage it easily.',
+
+    'unit.y': '{n} yr',
+    'unit.m': '{n} mo',
+    'unit.d': '{n} d',
+
+    'foot.copy': '© 2026 Buvolic · Seeker Age Checker (public on-chain data viewer)',
+    'foot.home': 'Buvolic home',
+    'foot.priv': 'Privacy Policy',
+    'foot.terms': 'Terms of Use',
+    'foot.nav': 'Footer',
+    'foot.disclaimer': 'Not affiliated with Solana Mobile. Solana, Seeker and related marks belong to their respective owners.'
+  },
+  zh: {
+    'doc.title': 'Seeker 使用时长查询 — Buvolic',
+    'doc.desc': '输入 Seeker ID（.skr 名称）或 Solana 钱包地址，即可根据钱包铸造记录查看 Seeker 的起始日期与 D+N 天数。无需连接钱包或签名，仅在浏览器内查询。',
+    'nav.home': 'Buvolic',
+    'lang.label': '语言',
+    'eyebrow': 'Buvolic · Seeker 使用时长查询',
+    'h1': 'Seeker 使用时长查询',
+    'tagline': '基于钱包铸造记录估算 · Buvolic',
+    'lede': '输入为 Seeker ID 创建的 .skr 名称，即可读取链上记录的创建（铸造）时间，计算起始日期和 D+N 天数。输入钱包地址时，会通过该钱包的主 .skr 名称查询。无需连接钱包，也无需签名。',
+    'form.label': '.skr 名称或 Solana 钱包地址',
+    'form.ph': '例如：@@@@.skr 或钱包地址',
+    'form.btn': '查询',
+    'form.btnLoading': '查询中…',
+    'form.hint': '在浏览器中直接通过免费公共 Solana RPC 查询 · 无需账户 · 不在服务器保存任何数据',
+    'form.busy': '正在查询链上记录…',
+
+    'res.badge': '已确认链上记录',
+    'res.badgeViaWallet': '已通过钱包的主 .skr 名称确认',
+    'res.labelD': '基于钱包铸造记录的起始日期（D+N）',
+    'res.dCaption': '铸造当天计为 D+0 · 按韩国时间（KST）计算',
+    'res.utc': '铸造时间（UTC）',
+    'res.kst': '铸造时间（KST）',
+    'res.elapsed': '已过时间',
+    'res.expires': '到期时间',
+    'res.never': '无（永久）',
+    'res.owner': '钱包地址',
+    'res.account': '链上名称账户',
+    'res.endpoint': '所用 RPC',
+    'res.openSolscan': '在 Solscan 中打开',
+    'res.openExplorer': '在 Solana Explorer 中打开',
+    'res.openWallet': '查看钱包',
+    'res.copy': '复制',
+    'res.copied': '已复制',
+    'res.elapsedFmt': '{d}天 · {b} · 约{yr}年',
+    'res.note': '基于铸造记录的起始日期为估算值，可能与设备实际开封或二手交易的时间不同。',
+
+    'err.title': '查询失败',
+    'err.invalid': '请输入 .skr 名称（例如 @@@@.skr）或 Solana 钱包地址。',
+    'err.invalidDomain': '本工具仅支持 .skr 名称。请输入以 .skr 结尾的名称。',
+    'err.notFound': '该 .skr 名称尚未注册或已过期。',
+    'err.notSkr': '该地址不是 .skr 名称账户。',
+    'err.expired': '该 .skr 名称已过期。',
+    'err.noPrimary': '该钱包未设置主 .skr 名称。免费公共 RPC 无法一次性列出钱包持有的所有名称，因此请直接输入 .skr 名称。',
+    'err.otherTld': '该钱包的主名称不是 .skr（{tld}）。请直接输入 .skr 名称。',
+    'err.stale': '设为该钱包主名称的 .skr 目前不属于此钱包。请直接输入 .skr 名称。',
+    'err.rpc': '无法连接免费公共 RPC。请稍后重试，或使用下方的区块浏览器链接直接查看。',
+    'err.explorerHint': '在区块浏览器中直接查看',
+    'err.explorerNote': '即使免费公共 RPC 被屏蔽，也可以在区块浏览器中直接查看名称账户的创建时间。',
+    'err.retry': '重试',
+
+    'calc.kicker': '手动计算',
+    'calc.h2': '输入日期计算 D+N',
+    'calc.sub': '自动查询受阻，或你在区块浏览器中查到了起始日期时，输入该日期即可计算截至今天的 D+N。',
+    'calc.label': '起始日期（韩国时间）',
+    'calc.btn': '计算',
+    'calc.todayWord': '今天',
+    'calc.resLine': '已过 {d}天 · {b} · 约{yr}年',
+    'calc.todayIs': '今天就是起始日期（D+0）。',
+    'calc.negative': '这是未来的日期，还有 {n} 天。',
+    'calc.hint': '起始当天计为 D+0，之后每过一个韩国时间（KST）午夜增加 1 天。',
+
+    'safe.kicker': '安全说明',
+    'safe.h2': '守护个人信息与钱包的底线',
+    'safe.1t': '不连接钱包、不签名',
+    'safe.1d': '本页面不会连接钱包应用，也不会请求签名，只读取公开的链上记录。',
+    'safe.2t': '绝不输入助记词或私钥',
+    'safe.2d': '无论谁询问都不要透露。本页面在任何情况下都不会索要助记词或私钥。',
+    'safe.3t': '无服务器 · 无存储',
+    'safe.3d': '查询由你的浏览器直接通过免费公共 Solana RPC 执行。没有我们的服务器、日志、Cookie 或追踪，输入内容不会保存在任何地方。',
+    'safe.4t': '结果为估算值',
+    'safe.4d': '基于铸造记录的起始日期为估算值，可能与设备实际开封或二手交易的时间不同。',
+
+    'faq.kicker': '工作原理',
+    'faq.h2': '计算依据是什么？',
+    'faq.q1': '读取哪些记录？',
+    'faq.a1': '.skr 名称是 AllDomains 名称服务的链上账户。该账户头部记录了名称的创建时间（createdAt，Unix 秒），与创建交易的时间相同。本页面原样显示该值。',
+    'faq.q2': '输入钱包地址会怎样？',
+    'faq.a2': '会查找该钱包设为主名称（primary）的 .skr 名称，并读取同一名称账户的创建时间。如果未设置主名称，会提示没有可查询的名称。（免费公共 RPC 不允许一次性列出钱包持有的所有名称。）',
+    'faq.q3': '可以免费使用吗？费用呢？',
+    'faq.a3': '这是一个不需要服务器费用和 API 密钥的静态页面。查询由浏览器直接请求免费的公共 Solana RPC，因此不产生费用。但免费 RPC 拥挤时，查询可能会暂时失败。',
+    'faq.q4': '为什么提供区块浏览器链接和手动计算器？',
+    'faq.a4': '即使免费公共 RPC 受阻，也可以在区块浏览器中直接查看名称账户的创建时间；如果知道起始日期，输入日期即可计算 D+N。',
+    'faq.q5': '和 Buvolic 应用是什么关系？',
+    'faq.a5': 'Buvolic 本体是 INTERNET 权限为 0 的离线电池应用。本页面在坚持这一原则的同时，把 Seeker 起始日查询放在外部浏览器中完成。',
+    'faq.q6': '不记得自己的 .skr 名称了',
+    'faq.a6': '请在 Seed Vault Wallet 的 Seeker ID 卡片中查看，或输入钱包地址试试。如果设置了主名称，仅凭钱包地址也能查询。',
+
+    'app.kicker': 'Buvolic',
+    'app.h2': '电池充电区间提醒与寿命检测',
+    'app.d': 'Android 14+ · Solana Seeker · INTERNET 权限 0 · 无广告、无账户 · 所有数据仅保存在设备内。',
+    'app.btn': '查看 Buvolic 介绍',
+
+    'share.btn': '保存分享卡片',
+    'share.priv': '图片中不会包含钱包地址。',
+    'share.previewTitle': '分享卡片预览',
+    'share.showName': '显示 .skr 名称',
+    'share.download': '下载 PNG',
+    'share.close': '关闭',
+    'share.hint': '在手机上也可以长按图片保存。',
+    'share.imgAlt': '分享卡片：{big}',
+    'share.user': 'Seeker 用户',
+    'share.mintLine': '铸造日期：{kst} KST · {utc} UTC',
+    'share.calcStart': '起始日期：{iso}（韩国时间）',
+    'share.est': '基于钱包铸造记录估算',
+
+    'tips.kicker': '电池保养',
+    'tips.h2': '3 条电池与充电小贴士',
+    'tips.1t': '保持 20–80% 电量区间',
+    'tips.1d': '日常尽量避免充满到 100% 或用到 0%，可以减缓电池老化。',
+    'tips.2t': '避免高温时充电',
+    'tips.2d': '玩游戏或运行大型应用时发热、或在 40°C 左右的高温下充电，会明显缩短电池寿命。',
+    'tips.3t': '减少整夜满电待机',
+    'tips.3d': '减少整夜插电保持在 100% 的习惯；需要的话，可用 Buvolic 的充电区间提醒轻松管理。',
+
+    'unit.y': '{n}年',
+    'unit.m': '{n}个月',
+    'unit.d': '{n}天',
+
+    'foot.copy': '© 2026 Buvolic · Seeker 使用时长查询（公开链上数据查询工具）',
+    'foot.home': 'Buvolic 首页',
+    'foot.priv': '隐私政策',
+    'foot.terms': '使用条款',
+    'foot.nav': '页脚',
+    'foot.disclaimer': '本工具为独立工具，与 Solana Mobile 无关联。Solana、Seeker 等商标归各自权利人所有。'
+  },
+  ja: {
+    'doc.title': 'Seeker 利用開始日チェック — Buvolic',
+    'doc.desc': 'Seeker ID（.skr ネーム）または Solana ウォレットアドレスを入力すると、ウォレットのミント履歴に基づいて Seeker の利用開始日と D+N 日を確認できます。ウォレット接続・署名なしで、ブラウザ内だけで照会します。',
+    'nav.home': 'Buvolic',
+    'lang.label': '言語',
+    'eyebrow': 'Buvolic · Seeker 利用開始日チェック',
+    'h1': 'Seeker 利用開始日チェック',
+    'tagline': 'ウォレットのミント履歴に基づく推定 · Buvolic',
+    'lede': 'Seeker ID 用に作成した .skr ネームを入力すると、オンチェーンに記録された作成（ミント）時刻を読み取り、開始日と D+N 日を計算します。ウォレットアドレスを入力した場合は、そのウォレットの代表 .skr ネームで確認します。ウォレット接続や署名は不要です。',
+    'form.label': '.skr ネームまたは Solana ウォレットアドレス',
+    'form.ph': '例：@@@@.skr またはウォレットアドレス',
+    'form.btn': '確認',
+    'form.btnLoading': '照会中…',
+    'form.hint': '無料の公開 Solana RPC を使ってブラウザから直接照会 · アカウント不要 · サーバー保存なし',
+    'form.busy': 'オンチェーンの記録を確認しています…',
+
+    'res.badge': 'オンチェーン記録を確認済み',
+    'res.badgeViaWallet': 'ウォレットの代表 .skr ネームで確認',
+    'res.labelD': 'ウォレットのミント履歴に基づく開始日（D+N）',
+    'res.dCaption': 'ミント当日を D+0 として計算 · 韓国時間（KST）基準',
+    'res.utc': 'ミント時刻（UTC）',
+    'res.kst': 'ミント時刻（KST）',
+    'res.elapsed': '経過',
+    'res.expires': '有効期限',
+    'res.never': 'なし（永続）',
+    'res.owner': 'ウォレットアドレス',
+    'res.account': 'オンチェーンネームアカウント',
+    'res.endpoint': '使用した RPC',
+    'res.openSolscan': 'Solscan で開く',
+    'res.openExplorer': 'Solana Explorer で開く',
+    'res.openWallet': 'ウォレットを見る',
+    'res.copy': 'コピー',
+    'res.copied': 'コピーしました',
+    'res.elapsedFmt': '{d}日 · {b} · 約{yr}年',
+    'res.note': 'ミント履歴に基づく開始日は推定値であり、実際の端末の開封時期や中古取引の時期と異なる場合があります。',
+
+    'err.title': '照会できませんでした',
+    'err.invalid': '.skr ネーム（例：@@@@.skr）または Solana ウォレットアドレスを入力してください。',
+    'err.invalidDomain': 'このツールは .skr ネームのみ確認できます。.skr で終わる名前を入力してください。',
+    'err.notFound': 'この .skr ネームはまだ登録されていないか、有効期限が切れています。',
+    'err.notSkr': 'このアドレスは .skr ネームアカウントではありません。',
+    'err.expired': 'この .skr ネームは有効期限が切れています。',
+    'err.noPrimary': 'このウォレットには代表 .skr ネームが設定されていません。無料の公開 RPC ではウォレットが持つすべてのネームを一度に取得できないため、.skr ネームを直接入力してください。',
+    'err.otherTld': 'このウォレットの代表ネームは .skr ではありません（{tld}）。.skr ネームを直接入力してください。',
+    'err.stale': '代表ネームとして設定されている .skr ネームは、現在このウォレットの所有ではありません。.skr ネームを直接入力してください。',
+    'err.rpc': '無料の公開 RPC に接続できませんでした。しばらくしてから再試行するか、下のエクスプローラーのボタンから直接確認してください。',
+    'err.explorerHint': 'エクスプローラーで直接確認',
+    'err.explorerNote': '無料の公開 RPC が遮断されても、エクスプローラーでネームアカウントの作成時刻を直接確認できます。',
+    'err.retry': '再試行',
+
+    'calc.kicker': '手動計算',
+    'calc.h2': '日付を入力して D+N を計算',
+    'calc.sub': '自動照会が遮断された場合や、エクスプローラーで開始日を見つけた場合に、その日付を入力すると今日時点の D+N 日を計算します。',
+    'calc.label': '開始日（韓国時間基準）',
+    'calc.btn': '計算',
+    'calc.todayWord': '今日',
+    'calc.resLine': '{d}日経過 · {b} · 約{yr}年',
+    'calc.todayIs': '今日が開始日です（D+0）。',
+    'calc.negative': 'まだ来ていない日付です。あと {n} 日です。',
+    'calc.hint': '開始日の当日を D+0 とし、韓国時間（KST）の深夜0時を過ぎるごとに 1 日ずつ増えます。',
+
+    'safe.kicker': '安全について',
+    'safe.h2': '個人情報とウォレットを守る線引き',
+    'safe.1t': 'ウォレット接続・署名なし',
+    'safe.1d': 'このページはウォレットアプリに接続せず、署名も求めません。公開されたオンチェーン記録だけを読み取ります。',
+    'safe.2t': 'シードフレーズ・秘密鍵は絶対に入力しない',
+    'safe.2d': '誰に聞かれても教えないでください。このページは、いかなる場合もシードフレーズや秘密鍵を要求しません。',
+    'safe.3t': 'サーバーなし · 保存なし',
+    'safe.3d': '照会はこのブラウザから無料の公開 Solana RPC に直接実行されます。当方のサーバー・ログ・Cookie・追跡はなく、入力内容はどこにも保存されません。',
+    'safe.4t': '推定値です',
+    'safe.4d': 'ミント履歴に基づく開始日は推定値であり、実際の端末の開封時期や中古取引の時期と異なる場合があります。',
+
+    'faq.kicker': '仕組み',
+    'faq.h2': '何を根拠に計算していますか？',
+    'faq.q1': 'どの記録を読み取りますか？',
+    'faq.a1': '.skr ネームは AllDomains ネームサービスのオンチェーンアカウントです。このアカウントのヘッダーに名前が作成された時刻（createdAt、Unix 秒）が記録されており、実際の作成トランザクションの時刻と同じです。このページはその値をそのまま表示します。',
+    'faq.q2': 'ウォレットアドレスを入力すると？',
+    'faq.a2': 'そのウォレットが代表ネーム（primary）に選んだ .skr ネームを探し、同じネームアカウントの作成時刻を読み取ります。代表ネームが設定されていない場合は、照会できるネームがないと案内します。（無料の公開 RPC は、ウォレットが持つすべてのネームを一度に取得するリクエストを許可していません。）',
+    'faq.q3': '無料で使えますか？費用は？',
+    'faq.a3': 'サーバー費用や API キーが不要な静的ページです。照会はブラウザが無料の公開 Solana RPC に直接リクエストするため、費用はかかりません。ただし、無料 RPC が混雑すると照会が一時的に失敗することがあります。',
+    'faq.q4': 'エクスプローラーのリンクと手動計算機があるのはなぜですか？',
+    'faq.a4': '無料の公開 RPC が遮断された場合でも、エクスプローラーでネームアカウントの作成時刻を直接確認でき、開始日がわかっている場合は日付を入力して D+N を計算できるようにしています。',
+    'faq.q5': 'Buvolic アプリとはどんな関係ですか？',
+    'faq.a5': 'Buvolic 本体は INTERNET 権限が 0 個のオフライン電池アプリです。このページはその原則を守りつつ、Seeker の利用開始日チェックを外部ブラウザに切り出したツールです。',
+    'faq.q6': '自分の .skr ネームを思い出せません',
+    'faq.a6': 'Seed Vault Wallet の Seeker ID カードで確認するか、ウォレットアドレスを入力してみてください。代表ネームを設定してあれば、ウォレットアドレスだけで照会できます。',
+
+    'app.kicker': 'Buvolic',
+    'app.h2': 'バッテリー充電区間アラーム＆寿命チェック',
+    'app.d': 'Android 14+ · Solana Seeker · INTERNET 権限 0 個 · 広告・アカウントなし · すべてのデータは端末内のみ。',
+    'app.btn': 'Buvolic の紹介を見る',
+
+    'share.btn': 'シェア画像を保存',
+    'share.priv': '画像にウォレットアドレスは含まれません。',
+    'share.previewTitle': 'シェア画像プレビュー',
+    'share.showName': '.skr ネームを表示',
+    'share.download': 'PNG をダウンロード',
+    'share.close': '閉じる',
+    'share.hint': 'スマートフォンでは画像を長押ししても保存できます。',
+    'share.imgAlt': 'シェア画像：{big}',
+    'share.user': 'Seeker ユーザー',
+    'share.mintLine': 'ミント日：{kst} KST · {utc} UTC',
+    'share.calcStart': '開始日：{iso}（韓国時間）',
+    'share.est': 'ウォレットのミント履歴に基づく推定',
+
+    'tips.kicker': 'バッテリーの手入れ',
+    'tips.h2': 'バッテリーと充電の 3 つのヒント',
+    'tips.1t': '20〜80% の範囲を保つ',
+    'tips.1d': '普段は 100% まで満充電したり 0% まで使い切ったりするのを控えると、バッテリーの劣化を遅らせられます。',
+    'tips.2t': '高温での充電を避ける',
+    'tips.2d': 'ゲームやアプリの使用中、あるいは 40°C 前後の発熱状態で充電すると、寿命が早く縮みます。',
+    'tips.3t': '満充電のまま長時間放置しない',
+    'tips.3d': '一晩中 100% で挿しっぱなしにする習慣を減らし、必要なら Buvolic の充電区間アラームで気軽に管理しましょう。',
+
+    'unit.y': '{n}年',
+    'unit.m': '{n}か月',
+    'unit.d': '{n}日',
+
+    'foot.copy': '© 2026 Buvolic · Seeker 利用開始日チェック（公開オンチェーンデータ照会ツール）',
+    'foot.home': 'Buvolic ホーム',
+    'foot.priv': 'プライバシーポリシー',
+    'foot.terms': '利用規約',
+    'foot.nav': 'フッター',
+    'foot.disclaimer': 'このツールは Solana Mobile と提携していない独立ツールです。Solana、Seeker などの商標は各権利者に帰属します。'
+  },
+  ko: {
+    'doc.title': '시커폰 시작일 확인 — 버볼릭',
+    'doc.desc': '시커폰 Seeker ID(.skr 이름) 또는 솔라나 지갑 주소를 입력하면, 월렛 민팅 기록 기준으로 시커폰 시작일과 D+N일을 확인할 수 있어요. 지갑 연결·서명 없이 브라우저에서만 조회합니다.',
+    'nav.home': '버볼릭',
+    'lang.label': '언어 선택',
+    'eyebrow': '버볼릭 · 시커폰 시작일 확인',
+    'h1': '시커폰 시작일 확인',
+    'tagline': '월렛 민팅 기록 기준 추정 · 버볼릭',
+    'lede': '시커폰 Seeker ID로 만든 .skr 이름을 입력하면 온체인에 기록된 생성(민팅) 시각을 읽어 시작일과 D+N일을 계산해요. 지갑 주소를 넣으면 그 지갑의 대표 .skr 이름으로 확인합니다. 지갑 연결이나 서명은 필요 없어요.',
+    'form.label': '.skr 이름 또는 솔라나 지갑 주소',
+    'form.ph': '예: @@@@.skr 또는 지갑 주소',
+    'form.btn': '확인',
+    'form.btnLoading': '조회 중…',
+    'form.hint': '무료 공개 Solana RPC로 브라우저에서 직접 조회 · 계정 없음 · 서버 저장 없음',
+    'form.busy': '온체인 기록을 확인하는 중이에요…',
+
+    'res.badge': '온체인 기록 확인됨',
+    'res.badgeViaWallet': '지갑의 대표 .skr 이름으로 확인',
+    'res.labelD': '월렛 민팅 기록 기준 시작일 (D+N)',
+    'res.dCaption': '민팅일 당일을 D+0으로 계산 · 한국 시간(KST) 기준',
+    'res.utc': '민팅 시각 (UTC)',
+    'res.kst': '민팅 시각 (KST)',
+    'res.elapsed': '경과',
+    'res.expires': '만료',
+    'res.never': '없음 (영구)',
+    'res.owner': '지갑 주소',
+    'res.account': '온체인 이름 계정',
+    'res.endpoint': '조회한 RPC',
+    'res.openSolscan': 'Solscan에서 열기',
+    'res.openExplorer': 'Solana Explorer에서 열기',
+    'res.openWallet': '지갑 보기',
+    'res.copy': '복사',
+    'res.copied': '복사됨',
+    'res.elapsedFmt': '{d}일 · {b} · 약 {yr}년',
+    'res.note': '민팅 기록 기준 시작일은 추정치이며, 실제 기기 개봉·중고 거래 시점과 다를 수 있어요.',
+
+    'err.title': '조회하지 못했어요',
+    'err.invalid': '.skr 이름(예: @@@@.skr) 또는 솔라나 지갑 주소를 입력해 주세요.',
+    'err.invalidDomain': '이 도구는 .skr 이름만 확인해요. .skr로 끝나는 이름을 입력해 주세요.',
+    'err.notFound': '이 .skr 이름은 아직 등록되지 않았거나 만료됐어요.',
+    'err.notSkr': '이 주소는 .skr 이름 계정이 아니에요.',
+    'err.expired': '이 .skr 이름은 만료됐어요.',
+    'err.noPrimary': '이 지갑에는 대표 .skr 이름이 설정되어 있지 않아요. 무료 공개 RPC에서는 지갑이 가진 모든 이름을 한꺼번에 찾을 수 없어서, 대신 .skr 이름을 직접 입력해 주세요.',
+    'err.otherTld': '이 지갑의 대표 이름은 .skr이 아니에요 ({tld}). .skr 이름을 직접 입력해 주세요.',
+    'err.stale': '대표 이름으로 설정된 .skr 이름이 지금은 이 지갑 소유가 아니에요. .skr 이름을 직접 입력해 주세요.',
+    'err.rpc': '무료 공개 RPC에 연결하지 못했어요. 잠시 후 다시 시도하거나, 아래 탐색기 버튼으로 직접 확인해 주세요.',
+    'err.explorerHint': '탐색기에서 직접 확인',
+    'err.explorerNote': '무료 공개 RPC가 막혔을 때도 탐색기에서 이름 계정의 생성 시각을 직접 볼 수 있어요.',
+    'err.retry': '다시 시도',
+
+    'calc.kicker': '직접 계산',
+    'calc.h2': '날짜를 직접 넣어 D+N 계산',
+    'calc.sub': '자동 조회가 막히거나 탐색기에서 시작일을 찾았을 때, 그 날짜를 넣으면 오늘 기준 D+N일을 계산해요.',
+    'calc.label': '시작일 (한국 시간 기준)',
+    'calc.btn': '계산',
+    'calc.todayWord': '오늘',
+    'calc.resLine': '{d}일 경과 · {b} · 약 {yr}년',
+    'calc.todayIs': '오늘이 시작일이에요 (D+0).',
+    'calc.negative': '아직 오지 않은 날짜예요. {n}일 남았어요.',
+    'calc.hint': '시작일 당일을 D+0으로 보고, 한국 시간(KST) 자정이 지날 때마다 1일씩 늘어나요.',
+
+    'safe.kicker': '안전 안내',
+    'safe.h2': '개인정보와 지갑을 지키는 선',
+    'safe.1t': '지갑 연결·서명 없음',
+    'safe.1d': '이 페이지는 지갑 앱을 연결하지 않고 서명도 요청하지 않아요. 공개된 온체인 기록만 읽습니다.',
+    'safe.2t': '시드구문·개인키는 절대 입력 금지',
+    'safe.2d': '누가 물어도 알려주지 마세요. 이 페이지는 어떤 경우에도 시드구문이나 개인키를 요구하지 않습니다.',
+    'safe.3t': '서버 없음 · 저장 없음',
+    'safe.3d': '조회는 이 브라우저에서 무료 공개 Solana RPC로 직접 실행돼요. 우리 서버·로그·쿠키·추적이 없고, 입력값은 어디에도 저장되지 않습니다.',
+    'safe.4t': '추정치입니다',
+    'safe.4d': '민팅 기록 기준 시작일은 추정치이며, 실제 기기 개봉·중고 거래 시점과 다를 수 있어요.',
+
+    'faq.kicker': '동작 방식',
+    'faq.h2': '무엇을 근거로 계산하나요?',
+    'faq.q1': '어떤 기록을 읽나요?',
+    'faq.a1': '.skr 이름은 AllDomains 이름 서비스의 온체인 계정이에요. 이 계정 헤더에 이름이 만들어진 시각(createdAt, 유닉스 초)이 기록돼 있고, 실제 생성 트랜잭션 시각과 같아요. 페이지는 이 값을 그대로 보여줍니다.',
+    'faq.q2': '지갑 주소를 넣으면?',
+    'faq.a2': '그 지갑이 대표 이름(primary)으로 고른 .skr 이름을 찾아, 같은 이름 계정의 생성 시각을 읽어요. 대표 이름이 설정돼 있지 않으면 조회할 이름이 없다고 안내합니다. (무료 공개 RPC는 지갑이 가진 모든 이름을 한꺼번에 찾는 요청을 허용하지 않아요.)',
+    'faq.q3': '무료로 쓸 수 있나요? 비용은?',
+    'faq.a3': '서버비와 API 키가 필요 없는 정적 페이지예요. 조회는 무료 공개 Solana RPC로 브라우저가 직접 요청하므로 비용이 들지 않습니다. 대신 무료 RPC가 혼잡하면 조회가 일시적으로 실패할 수 있어요.',
+    'faq.q4': '왜 탐색기 링크와 직접 계산기가 있나요?',
+    'faq.a4': '무료 공개 RPC가 막힐 때도 탐색기에서 이름 계정의 생성 시각을 직접 볼 수 있고, 시작일을 알고 있으면 날짜를 입력해 D+N을 계산할 수 있게 해 두었어요.',
+    'faq.q5': '버볼릭 앱과는 어떤 관계인가요?',
+    'faq.a5': '버볼릭 본체는 INTERNET 권한이 0개인 오프라인 배터리 앱이에요. 이 페이지는 그 원칙을 지키면서 시커폰 시작일 확인을 외부 브라우저로 분리한 도구입니다.',
+    'faq.q6': '내 .skr 이름이 기억나지 않아요',
+    'faq.a6': 'Seed Vault Wallet의 Seeker ID 카드에서 확인하거나, 지갑 주소를 입력해 보세요. 대표 이름을 설정해 두었다면 지갑 주소만으로도 조회됩니다.',
+
+    'app.kicker': '버볼릭',
+    'app.h2': '배터리 충전 구간 알람 & 수명 확인',
+    'app.d': 'Android 14+ · Solana Seeker · INTERNET 권한 0개 · 광고·계정 없음 · 모든 데이터는 기기 안에만.',
+    'app.btn': '버볼릭 소개 보기',
+
+    'share.btn': '공유 이미지 저장',
+    'share.priv': '이미지에 지갑 주소는 포함되지 않아요.',
+    'share.previewTitle': '공유 카드 미리보기',
+    'share.showName': '.skr 이름 표시',
+    'share.download': 'PNG 다운로드',
+    'share.close': '닫기',
+    'share.hint': '휴대폰에서는 이미지를 길게 눌러서도 저장할 수 있어요.',
+    'share.imgAlt': '공유 카드: {big}',
+    'share.user': 'Seeker 사용자',
+    'share.mintLine': '민팅일: {kst} KST · {utc} UTC',
+    'share.calcStart': '시작일: {iso} (KST)',
+    'share.est': '월렛 민팅 기록 기준 추정',
+
+    'tips.kicker': '배터리 관리',
+    'tips.h2': '시커폰 배터리·충전 팁 3가지',
+    'tips.1t': '20–80% 충전 구간 유지',
+    'tips.1d': '평소엔 100% 완충과 0% 방전을 줄이면 배터리 열화를 늦출 수 있어요.',
+    'tips.2t': '고온 충전 피하기',
+    'tips.2d': '게임·앱 사용 중이거나 40°C 안팎으로 뜨거운 상태에서 충전하면 배터리 수명이 빠르게 줄어요.',
+    'tips.3t': '장시간 완충 대기 줄이기',
+    'tips.3d': '밤새 100%로 꽂아 두는 습관을 줄이고, 원하면 버볼릭 충전 구간 알람으로 편하게 관리해 보세요.',
+
+    'unit.y': '{n}년',
+    'unit.m': '{n}개월',
+    'unit.d': '{n}일',
+
+    'foot.copy': '© 2026 버볼릭 · 시커폰 시작일 확인 (공개 온체인 데이터 조회 도구)',
+    'foot.home': '버볼릭 홈',
+    'foot.priv': '개인정보 처리방침',
+    'foot.terms': '이용약관',
+    'foot.nav': '푸터',
+    'foot.disclaimer': '이 도구는 Solana Mobile과 제휴하지 않은 독립 도구입니다. Solana, Seeker 등 상표는 각 권리자에게 있습니다.'
+  }
+};
+
+/* ============================================================
+   State
+   ============================================================ */
+var state = { lang: 'en', busy: false, view: null, calc: null, lastQuery: '', shareShowName: true, shareRaw: null };
+
+function t(key, vars) {
+  var table = STR[state.lang] || STR.en;
+  var s = (table[key] !== undefined) ? table[key] : (STR.en[key] !== undefined ? STR.en[key] : key);
+  if (vars) {
+    for (var k in vars) {
+      if (Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(String(vars[k]));
+    }
+  }
+  return s;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+}
+
+function short(addr) {
+  if (!addr) return '';
+  return addr.length > 12 ? (addr.slice(0, 5) + '…' + addr.slice(-5)) : addr;
+}
+
+/* ============================================================
+   Base58
+   ============================================================ */
+var B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+var B58_MAP = {};
+for (var bi = 0; bi < B58.length; bi++) B58_MAP[B58.charAt(bi)] = bi;
+
+function b58encode(bytes) {
+  var digits = [0];
+  for (var i = 0; i < bytes.length; i++) {
+    var carry = bytes[i];
+    for (var j = 0; j < digits.length; j++) {
+      carry += digits[j] * 256;
+      digits[j] = carry % 58;
+      carry = Math.floor(carry / 58);
+    }
+    while (carry > 0) { digits.push(carry % 58); carry = Math.floor(carry / 58); }
+  }
+  var out = '';
+  for (var k = 0; k < bytes.length - 1 && bytes[k] === 0; k++) out += '1';
+  for (var q = digits.length - 1; q >= 0; q--) out += B58.charAt(digits[q]);
+  return out;
+}
+
+function b58decode(str) {
+  if (typeof str !== 'string' || str.length === 0) throw new Error('invalid base58');
+  var bytes = [0];
+  for (var i = 0; i < str.length; i++) {
+    var val = B58_MAP[str.charAt(i)];
+    if (val === undefined) throw new Error('invalid base58 character');
+    var carry = val;
+    for (var j = 0; j < bytes.length; j++) {
+      carry += bytes[j] * 58;
+      bytes[j] = carry & 0xff;
+      carry = carry >> 8;
+    }
+    while (carry > 0) { bytes.push(carry & 0xff); carry = carry >> 8; }
+  }
+  for (var k = 0; k < str.length - 1 && str.charAt(k) === '1'; k++) bytes.push(0);
+  bytes.reverse();
+  return Uint8Array.from(bytes);
+}
+
+/* ============================================================
+   SHA-256 (pure JS, no async, works on file:// too)
+   ============================================================ */
+var SHA_K = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+];
+function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+function sha256(bytes) {
+  var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  var l = bytes.length;
+  var p = (((l + 9) + 63) >> 6) << 6;
+  var padded = new Uint8Array(p);
+  padded.set(bytes);
+  padded[l] = 0x80;
+  var bitHi = Math.floor(l / 536870912);
+  var bitLo = (l << 3) >>> 0;
+  padded[p - 8] = (bitHi >>> 24) & 255; padded[p - 7] = (bitHi >>> 16) & 255;
+  padded[p - 6] = (bitHi >>> 8) & 255;  padded[p - 5] = bitHi & 255;
+  padded[p - 4] = (bitLo >>> 24) & 255; padded[p - 3] = (bitLo >>> 16) & 255;
+  padded[p - 2] = (bitLo >>> 8) & 255;  padded[p - 1] = bitLo & 255;
+  var w = new Uint32Array(64);
+  for (var off = 0; off < p; off += 64) {
+    for (var i = 0; i < 16; i++) {
+      w[i] = ((padded[off + i * 4] << 24) | (padded[off + i * 4 + 1] << 16) | (padded[off + i * 4 + 2] << 8) | padded[off + i * 4 + 3]) >>> 0;
+    }
+    for (var tt = 16; tt < 64; tt++) {
+      var s0 = (rotr(w[tt - 15], 7) ^ rotr(w[tt - 15], 18) ^ (w[tt - 15] >>> 3)) >>> 0;
+      var s1 = (rotr(w[tt - 2], 17) ^ rotr(w[tt - 2], 19) ^ (w[tt - 2] >>> 10)) >>> 0;
+      w[tt] = (w[tt - 16] + s0 + w[tt - 7] + s1) >>> 0;
+    }
+    var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (var t2 = 0; t2 < 64; t2++) {
+      var S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+      var ch = ((e & f) ^ (~e & g)) >>> 0;
+      var temp1 = (h + S1 + ch + SHA_K[t2] + w[t2]) >>> 0;
+      var S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+      var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+      var temp2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0; d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  var out = new Uint8Array(32);
+  for (var j = 0; j < 8; j++) {
+    out[j * 4] = (H[j] >>> 24) & 255; out[j * 4 + 1] = (H[j] >>> 16) & 255;
+    out[j * 4 + 2] = (H[j] >>> 8) & 255; out[j * 4 + 3] = H[j] & 255;
+  }
+  return out;
+}
+
+/* ============================================================
+   Ed25519 on-curve check + Program Derived Address (PDA)
+   ============================================================ */
+var P = (1n << 255n) - 19n;
+function mod(a, m) { var r = a % m; return r >= 0n ? r : r + m; }
+function modPow(base, exp, m) {
+  var result = 1n; base = mod(base, m);
+  while (exp > 0n) {
+    if (exp & 1n) result = (result * base) % m;
+    base = (base * base) % m;
+    exp >>= 1n;
+  }
+  return result;
+}
+var ED_D = mod(-121665n * modPow(121666n, P - 2n, P), P);
+var ED_EXP = (P - 1n) / 2n;
+
+function isOnCurve(bytes32) {
+  var y = 0n;
+  for (var i = 31; i >= 0; i--) {
+    var b = (i === 31) ? (bytes32[i] & 0x7f) : bytes32[i];
+    y = (y << 8n) | BigInt(b);
+  }
+  if (y >= P) return false;
+  var y2 = mod(y * y, P);
+  var u = mod(y2 - 1n, P);
+  var v = mod(ED_D * y2 + 1n, P);
+  var x2 = mod(u * modPow(v, P - 2n, P), P);
+  if (x2 === 0n) return true;
+  return modPow(x2, ED_EXP, P) === 1n;
+}
+
+var encoder = new TextEncoder();
+var PDA_SUFFIX = encoder.encode('ProgramDerivedAddress');
+
+function findProgramAddress(seeds, programBytes) {
+  var total = 0;
+  for (var i = 0; i < seeds.length; i++) total += seeds[i].length;
+  var buf = new Uint8Array(total + 1 + programBytes.length + PDA_SUFFIX.length);
+  for (var bump = 255; bump >= 0; bump--) {
+    var off = 0;
+    for (var s = 0; s < seeds.length; s++) { buf.set(seeds[s], off); off += seeds[s].length; }
+    buf[off] = bump; off += 1;
+    buf.set(programBytes, off); off += programBytes.length;
+    buf.set(PDA_SUFFIX, off);
+    var h = sha256(buf);
+    if (!isOnCurve(h)) return { address: b58encode(h), bump: bump };
+  }
+  throw new Error('Unable to find a viable program address');
+}
+
+var ANS_BYTES = b58decode(ANS_PROGRAM);
+var SKR_PARENT_BYTES = b58decode(SKR_PARENT);
+var TLD_HOUSE_BYTES = b58decode(TLD_HOUSE);
+var ZERO32 = new Uint8Array(32);
+var HASH_PREFIX = encoder.encode('ALT Name Service');
+var MAIN_DOMAIN_SEED = encoder.encode('main_domain');
+
+function skrNameAccount(label) {
+  var nameBytes = encoder.encode(label);
+  var input = new Uint8Array(HASH_PREFIX.length + nameBytes.length);
+  input.set(HASH_PREFIX, 0);
+  input.set(nameBytes, HASH_PREFIX.length);
+  var hash = sha256(input);
+  return findProgramAddress([hash, ZERO32, SKR_PARENT_BYTES], ANS_BYTES).address;
+}
+
+function mainDomainAddress(wallet) {
+  return findProgramAddress([MAIN_DOMAIN_SEED, b58decode(wallet)], TLD_HOUSE_BYTES).address;
+}
+
+/* ============================================================
+   Small binary helpers
+   ============================================================ */
+function b64ToBytes(s) {
+  var bin = atob(s);
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function readU64LE(bytes, off) {
+  var v = 0n;
+  for (var i = 7; i >= 0; i--) v = (v << 8n) | BigInt(bytes[off + i]);
+  return v;
+}
+
+function decodeString(bytes, off) {
+  if (off + 4 > bytes.length) return null;
+  var len = (bytes[off] | (bytes[off + 1] << 8) | (bytes[off + 2] << 16) | (bytes[off + 3] << 24)) >>> 0;
+  var start = off + 4, end = start + len;
+  if (end > bytes.length) return null;
+  return [new TextDecoder().decode(bytes.slice(start, end)), end];
+}
+
+/* ============================================================
+   RPC (free public endpoints, no API key, tried in order)
+   ============================================================ */
+async function rpcCall(method, params) {
+  var body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params });
+  var lastErr = null;
+  for (var i = 0; i < RPC_ENDPOINTS.length; i++) {
+    var ep = RPC_ENDPOINTS[i];
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, REQUEST_TIMEOUT_MS);
+    try {
+      var res = await fetch(ep.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: body,
+        signal: ctrl.signal
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var json = await res.json();
+      if (json.error) throw new Error(json.error.message || 'RPC error');
+      if (!json.result) throw new Error('Empty RPC result');
+      clearTimeout(timer);
+      return { result: json.result, endpoint: ep.host };
+    } catch (e) {
+      lastErr = e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastErr || new Error('RPC unavailable');
+}
+
+/* ============================================================
+   Lookups
+   ============================================================ */
+async function fetchNameRecord(nameAccount) {
+  var r = await rpcCall('getAccountInfo', [nameAccount, { encoding: 'base64', commitment: 'confirmed' }]);
+  var v = r.result.value;
+  if (!v) return { status: 'not-found', nameAccount: nameAccount, endpoint: r.endpoint };
+  if (v.owner !== ANS_PROGRAM) return { status: 'not-skr', nameAccount: nameAccount, endpoint: r.endpoint };
+  var data = b64ToBytes(v.data[0]);
+  if (data.length < 200) return { status: 'not-skr', nameAccount: nameAccount, endpoint: r.endpoint };
+  var parentName = b58encode(data.slice(8, 40));
+  if (parentName !== SKR_PARENT) return { status: 'not-skr', nameAccount: nameAccount, endpoint: r.endpoint };
+  var owner = b58encode(data.slice(40, 72));
+  var expiresAt = readU64LE(data, 104);
+  var createdAt = readU64LE(data, 112);
+  var nonTransferable = data[120] !== 0;
+  var nowSec = BigInt(Math.floor(Date.now() / 1000));
+  if (expiresAt !== 0n && expiresAt < nowSec) {
+    return { status: 'expired', nameAccount: nameAccount, owner: owner, endpoint: r.endpoint };
+  }
+  return {
+    status: 'ok',
+    nameAccount: nameAccount,
+    owner: owner,
+    createdAt: Number(createdAt),
+    expiresAt: Number(expiresAt),
+    nonTransferable: nonTransferable,
+    endpoint: r.endpoint
+  };
+}
+
+async function lookupDomain(label) {
+  var nameAccount = skrNameAccount(label);
+  var rec = await fetchNameRecord(nameAccount);
+  rec.label = label;
+  rec.domain = label + '.skr';
+  rec.via = 'domain';
+  return rec;
+}
+
+async function lookupWallet(wallet) {
+  var md = mainDomainAddress(wallet);
+  var r = await rpcCall('getAccountInfo', [md, { encoding: 'base64', commitment: 'confirmed' }]);
+  var v = r.result.value;
+  if (!v || v.owner !== TLD_HOUSE) return { status: 'no-primary', wallet: wallet, mainDomain: md, endpoint: r.endpoint };
+  var data = b64ToBytes(v.data[0]);
+  if (data.length < 44) return { status: 'no-primary', wallet: wallet, mainDomain: md, endpoint: r.endpoint };
+  for (var i = 0; i < 8; i++) {
+    if (data[i] !== MAIN_DOMAIN_DISC[i]) return { status: 'no-primary', wallet: wallet, mainDomain: md, endpoint: r.endpoint };
+  }
+  var nameAccount = b58encode(data.slice(8, 40));
+  var tldRes = decodeString(data, 40);
+  if (!tldRes) return { status: 'no-primary', wallet: wallet, mainDomain: md, endpoint: r.endpoint };
+  var domRes = decodeString(data, tldRes[1]);
+  if (!domRes) return { status: 'no-primary', wallet: wallet, mainDomain: md, endpoint: r.endpoint };
+  var tld = tldRes[0], label = domRes[0];
+  if (tld !== '.skr') return { status: 'other-tld', wallet: wallet, tld: tld, nameAccount: nameAccount, endpoint: r.endpoint };
+  var rec = await fetchNameRecord(nameAccount);
+  if (rec.status !== 'ok') {
+    rec.wallet = wallet;
+    rec.nameAccount = nameAccount;
+    return rec;
+  }
+  if (rec.owner !== wallet) return { status: 'stale', wallet: wallet, nameAccount: nameAccount, endpoint: rec.endpoint };
+  rec.wallet = wallet;
+  rec.label = label;
+  rec.domain = label + '.skr';
+  rec.via = 'wallet';
+  return rec;
+}
+
+/* ============================================================
+   Input classification
+   ============================================================ */
+var LABEL_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
+
+function classify(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return { type: 'invalid', reason: 'empty' };
+  if (s.indexOf('.') !== -1) {
+    var low = s.toLowerCase();
+    if (!low.endsWith('.skr')) return { type: 'invalid', reason: 'domain' };
+    var label = low.slice(0, -4);
+    if (!LABEL_RE.test(label)) return { type: 'invalid', reason: 'format' };
+    return { type: 'domain', label: label };
+  }
+  if (s.length >= 32 && s.length <= 44) {
+    try {
+      var bytes = b58decode(s);
+      if (bytes.length === 32 && b58encode(bytes) === s) return { type: 'wallet', wallet: s };
+    } catch (e) { /* not a wallet */ }
+  }
+  var lo = s.toLowerCase();
+  if (LABEL_RE.test(lo)) return { type: 'domain', label: lo };
+  return { type: 'invalid', reason: 'format' };
+}
+
+/* ============================================================
+   Time helpers (all day counting in KST = UTC+9)
+   ============================================================ */
+function kstWall(ms) { return new Date(ms + KST_OFFSET_MS); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+function utcFull(ms) {
+  var d = new Date(ms);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' +
+    pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + ' UTC';
+}
+function kstFull(ms) {
+  var d = kstWall(ms);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' +
+    pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) + ' KST';
+}
+function dayNumberKST(ms) {
+  var d = kstWall(ms);
+  return Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 86400000);
+}
+function isoFromDayNumber(dayNum) {
+  var d = new Date(dayNum * 86400000);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+function isoFromKST(ms) {
+  var d = kstWall(ms);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+function isoFromUTC(ms) {
+  var d = new Date(ms);
+  return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+}
+function breakdownDays(fromDay, toDay) {
+  var a = new Date(fromDay * 86400000);
+  var b = new Date(toDay * 86400000);
+  var y = b.getUTCFullYear() - a.getUTCFullYear();
+  var m = b.getUTCMonth() - a.getUTCMonth();
+  var d = b.getUTCDate() - a.getUTCDate();
+  if (d < 0) { m -= 1; d += new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), 0)).getUTCDate(); }
+  if (m < 0) { y -= 1; m += 12; }
+  return { y: y, m: m, d: d };
+}
+function breakdownText(bd) {
+  var parts = [];
+  if (bd.y > 0) parts.push(t('unit.y', { n: bd.y }));
+  if (bd.m > 0) parts.push(t('unit.m', { n: bd.m }));
+  if (bd.d > 0 || parts.length === 0) parts.push(t('unit.d', { n: bd.d }));
+  return parts.join(' ');
+}
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+var outEl = document.getElementById('output');
+var calcOutEl = document.getElementById('calcOut');
+var startInput = document.getElementById('startDate');
+var inputEl = document.getElementById('q');
+var goBtn = document.getElementById('go');
+var goLabel = document.getElementById('goLabel');
+
+function renderBusy() {
+  outEl.innerHTML = '<div class="card loading"><span class="spinner" aria-hidden="true"></span><span>' + esc(t('form.busy')) + '</span></div>';
+}
+
+function renderOutput() {
+  if (state.busy) { renderBusy(); return; }
+  var v = state.view;
+  if (!v) { outEl.innerHTML = ''; return; }
+  if (v.kind === 'result') outEl.innerHTML = resultHTML(v.res);
+  else outEl.innerHTML = errorHTML(v.err);
+}
+
+function resultHTML(r) {
+  var nowMs = Date.now();
+  var mintMs = r.createdAt * 1000;
+  var todayDay = dayNumberKST(nowMs);
+  var mintDay = dayNumberKST(mintMs);
+  var days = todayDay - mintDay;
+  var bd = breakdownDays(mintDay, todayDay);
+  var yr = (days / 365.2425).toFixed(2);
+  var elapsed = t('res.elapsedFmt', { d: days, b: breakdownText(bd), yr: yr });
+  var big = days >= 0 ? ('D+' + days) : ('D' + days);
+  var badge = r.via === 'wallet' ? t('res.badgeViaWallet') : t('res.badge');
+  var exp = (r.expiresAt === 0) ? t('res.never') : (utcFull(r.expiresAt * 1000));
+
+  return '' +
+    '<div class="card result ok">' +
+      '<div class="res-head"><span class="badge"><span class="dot"></span>' + esc(badge) + '</span></div>' +
+      '<div class="res-name">' +
+        '<h2 class="domain">' + esc(r.domain) + '</h2>' +
+        '<p class="owner">' + esc(t('res.owner')) + ' <code>' + esc(short(r.owner)) + '</code>' +
+          '<button type="button" class="copybtn" data-copy="' + esc(r.owner) + '">' + esc(t('res.copy')) + '</button>' +
+        '</p>' +
+      '</div>' +
+      '<div class="dnum">' +
+        '<div class="big">' + esc(big) + '</div>' +
+        '<div class="dcap">' + esc(t('res.labelD')) + '</div>' +
+        '<div class="dcap2">' + esc(t('res.dCaption')) + '</div>' +
+      '</div>' +
+      '<dl class="facts">' +
+        '<div><dt>' + esc(t('res.utc')) + '</dt><dd class="mono">' + esc(utcFull(mintMs)) + '</dd></div>' +
+        '<div><dt>' + esc(t('res.kst')) + '</dt><dd class="mono">' + esc(kstFull(mintMs)) + '</dd></div>' +
+        '<div><dt>' + esc(t('res.elapsed')) + '</dt><dd>' + esc(elapsed) + '</dd></div>' +
+        '<div><dt>' + esc(t('res.expires')) + '</dt><dd>' + esc(exp) + '</dd></div>' +
+        '<div><dt>' + esc(t('res.account')) + '</dt><dd><code>' + esc(short(r.nameAccount)) + '</code>' +
+          '<button type="button" class="copybtn" data-copy="' + esc(r.nameAccount) + '">' + esc(t('res.copy')) + '</button></dd></div>' +
+        '<div><dt>' + esc(t('res.endpoint')) + '</dt><dd class="mono">' + esc(r.endpoint) + '</dd></div>' +
+      '</dl>' +
+      '<div class="actions">' +
+        '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://solscan.io/account/' + esc(r.nameAccount) + '">' + esc(t('res.openSolscan')) + ' ↗</a>' +
+        '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/' + esc(r.nameAccount) + '">' + esc(t('res.openExplorer')) + ' ↗</a>' +
+        '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://solscan.io/account/' + esc(r.owner) + '">' + esc(t('res.openWallet')) + ' ↗</a>' +
+      '</div>' +
+      '<div class="share-box">' +
+        '<button type="button" class="btn primary" data-share="result">' + esc(t('share.btn')) + '</button>' +
+        '<p class="share-priv">' + esc(t('share.priv')) + '</p>' +
+      '</div>' +
+      '<p class="note">' + esc(t('res.note')) + '</p>' +
+    '</div>';
+}
+
+function errorMessage(e) {
+  switch (e.status) {
+    case 'invalid': return e.reason === 'domain' ? t('err.invalidDomain') : t('err.invalid');
+    case 'not-found': return t('err.notFound');
+    case 'not-skr': return t('err.notSkr');
+    case 'expired': return t('err.expired');
+    case 'no-primary': return t('err.noPrimary');
+    case 'other-tld': return t('err.otherTld', { tld: e.tld || '' });
+    case 'stale': return t('err.stale');
+    default: return t('err.rpc');
+  }
+}
+
+function errorHTML(e) {
+  var nameAcct = e.nameAccount || null;
+  var wallet = e.wallet || e.owner || null;
+  var parsed = e.parsed || null;
+  if (!nameAcct && parsed && parsed.type === 'domain') {
+    try { nameAcct = skrNameAccount(parsed.label); } catch (err) { nameAcct = null; }
+  }
+  if (!wallet && parsed && parsed.type === 'wallet') wallet = parsed.wallet;
+
+  var links = '';
+  if (nameAcct) {
+    links += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://solscan.io/account/' + esc(nameAcct) + '">Solscan ↗</a>';
+    links += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/' + esc(nameAcct) + '">Solana Explorer ↗</a>';
+  }
+  if (wallet) {
+    links += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://solscan.io/account/' + esc(wallet) + '">' + esc(t('res.openWallet')) + ' ↗</a>';
+    links += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://explorer.solana.com/address/' + esc(wallet) + '">Solana Explorer ↗</a>';
+  }
+  var retry = '';
+  if (e.status === 'rpc' && state.lastQuery) {
+    retry = '<button type="button" class="btn" data-retry="' + esc(state.lastQuery) + '">' + esc(t('err.retry')) + '</button>';
+  }
+
+  var body = '' +
+    '<div class="card result err">' +
+      '<span class="badge bad"><span class="dot"></span>' + esc(t('err.title')) + '</span>' +
+      '<h2>' + esc(errorMessage(e)) + '</h2>' +
+      (e.message ? '<p class="detail">' + esc(e.message) + '</p>' : '') +
+      ((links || retry) ? '<div class="actions">' + links + retry + '</div>' : '') +
+      (links ? '<p class="note">' + esc(t('err.explorerNote')) + '</p>' : '') +
+    '</div>';
+  return body;
+}
+
+function renderCalc() {
+  var c = state.calc;
+  if (!c) { calcOutEl.innerHTML = ''; return; }
+  var n = c.days;
+  var label = n >= 0 ? ('D+' + n) : ('D' + n);
+  var todayIso = isoFromDayNumber(c.todayDay);
+  var line;
+  if (n > 0) {
+    var bd = breakdownDays(c.fromDay, c.todayDay);
+    var yr = (n / 365.2425).toFixed(2);
+    line = t('calc.resLine', { d: n, b: breakdownText(bd), yr: yr });
+  } else if (n === 0) {
+    line = t('calc.todayIs');
+  } else {
+    line = t('calc.negative', { n: -n });
+  }
+  calcOutEl.innerHTML = '' +
+    '<div class="calc-res">' +
+      '<div class="big2">' + esc(label) + '</div>' +
+      '<p><strong>' + esc(c.iso) + '</strong> → ' + esc(t('calc.todayWord')) + ' ' + esc(todayIso) + '</p>' +
+      '<p>' + esc(line) + '</p>' +
+    '</div>' +
+    (n >= 0 ? '<div class="share-box calc-share"><button type="button" class="btn" data-share="calc">' + esc(t('share.btn')) + '</button><p class="share-priv">' + esc(t('share.priv')) + '</p></div>' : '');
+}
+
+function computeCalc() {
+  var v = startInput.value;
+  if (!v) { state.calc = null; renderCalc(); return; }
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!m) { state.calc = null; renderCalc(); return; }
+  var fromDay = Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  var todayDay = dayNumberKST(Date.now());
+  state.calc = { iso: v, days: todayDay - fromDay, fromDay: fromDay, todayDay: todayDay };
+  renderCalc();
+}
+
+/* ============================================================
+   Share card — drawn locally on a 1200x630 <canvas> (no network)
+   Privacy: the wallet address is never put on the card. The .skr
+   name is shown only while the "Show .skr name" box is checked.
+   ============================================================ */
+var SHARE_W = 1200, SHARE_H = 630;
+var SHARE_URL = 'seekercoco.github.io/buvolic/skr.html';
+var SHARE_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+var shareModalEl = document.getElementById('shareModal');
+var shareImgEl = document.getElementById('shareImg');
+var shareDlEl = document.getElementById('shareDownload');
+var shareShowNameEl = document.getElementById('shareShowName');
+var shareNameOptEl = document.getElementById('shareNameOpt');
+var shareCanvas = document.createElement('canvas');
+shareCanvas.width = SHARE_W; shareCanvas.height = SHARE_H;
+var shareObjUrl = null;
+var shareDrawToken = 0;
+var shareLastFocus = null;
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  var rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+function fitShareFont(ctx, text, weight, size, maxW) {
+  var s = size;
+  ctx.font = weight + ' ' + s + 'px ' + SHARE_FONT;
+  var w = ctx.measureText(text).width;
+  if (w > maxW && w > 0) {
+    s = Math.max(10, Math.floor(s * maxW / w));
+    ctx.font = weight + ' ' + s + 'px ' + SHARE_FONT;
+  }
+  return s;
+}
+
+function drawShareCard(canvas, d) {
+  var ctx = canvas.getContext('2d');
+  var W = SHARE_W, H = SHARE_H;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#05070d';
+  ctx.fillRect(0, 0, W, H);
+
+  var g1 = ctx.createRadialGradient(130, -60, 0, 130, -60, 780);
+  g1.addColorStop(0, 'rgba(36, 145, 210, .32)');
+  g1.addColorStop(1, 'rgba(36, 145, 210, 0)');
+  ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+  var g2 = ctx.createRadialGradient(1090, 100, 0, 1090, 100, 680);
+  g2.addColorStop(0, 'rgba(105, 55, 205, .36)');
+  g2.addColorStop(1, 'rgba(105, 55, 205, 0)');
+  ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+  roundRectPath(ctx, 26, 26, W - 52, H - 52, 34);
+  ctx.strokeStyle = 'rgba(120, 190, 255, .30)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  /* Buvolic shield logo — same path as the page header */
+  var grad = ctx.createLinearGradient(76, 56, 148, 128);
+  grad.addColorStop(0, '#5cf2c8'); grad.addColorStop(.5, '#4de3ff'); grad.addColorStop(1, '#a46bff');
+  ctx.save();
+  ctx.translate(76, 54); ctx.scale(1.14, 1.14);
+  ctx.strokeStyle = grad; ctx.lineWidth = 4.5; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(32, 4); ctx.lineTo(55, 13); ctx.lineTo(55, 31);
+  ctx.bezierCurveTo(55, 45, 45.7, 54.5, 32, 60);
+  ctx.bezierCurveTo(18.3, 54.5, 9, 45, 9, 31);
+  ctx.lineTo(9, 13); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(35, 16); ctx.lineTo(22, 36); ctx.lineTo(31, 36); ctx.lineTo(28, 50); ctx.lineTo(42, 29); ctx.lineTo(33, 29);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  /* Header: small Buvolic label + page title in the current language */
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#4de3ff';
+  ctx.font = '750 20px ' + SHARE_FONT;
+  ctx.fillText('Buvolic', 170, 80);
+  ctx.fillStyle = '#e7eefb';
+  fitShareFont(ctx, d.title, 850, 44, W - 170 - 64);
+  ctx.fillText(d.title, 170, 122);
+
+  /* Name pill (centered): .skr name, or a generic label when hidden */
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  fitShareFont(ctx, d.name, 700, 36, W - 300);
+  var nameW = ctx.measureText(d.name).width;
+  var pillH = 64, pillY = 152;
+  var pillW = Math.min(W - 120, nameW + 86);
+  var pillX = (W - pillW) / 2;
+  roundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+  ctx.fillStyle = 'rgba(92, 242, 200, .08)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(92, 242, 200, .42)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#5cf2c8';
+  ctx.beginPath(); ctx.arc(pillX + 36, pillY + pillH / 2, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e7eefb';
+  ctx.textAlign = 'left';
+  ctx.fillText(d.name, pillX + 56, pillY + pillH / 2 + 2);
+
+  /* Big D+N in a neon cyan → violet gradient */
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  fitShareFont(ctx, d.big, 900, 200, W - 300);
+  var bgrad = ctx.createLinearGradient(W / 2 - 360, 250, W / 2 + 360, 440);
+  bgrad.addColorStop(0, '#4de3ff'); bgrad.addColorStop(1, '#a46bff');
+  ctx.save();
+  ctx.shadowColor = 'rgba(77, 227, 255, .35)';
+  ctx.shadowBlur = 34;
+  ctx.fillStyle = bgrad;
+  ctx.fillText(d.big, W / 2, 404);
+  ctx.restore();
+
+  /* Elapsed line + mint date line */
+  ctx.fillStyle = '#cfe0f7';
+  fitShareFont(ctx, d.line1, 750, 38, W - 200);
+  ctx.fillText(d.line1, W / 2, 464);
+  ctx.fillStyle = '#93a4c0';
+  fitShareFont(ctx, d.line2, 550, 27, W - 200);
+  ctx.fillText(d.line2, W / 2, 508);
+
+  /* Footer: estimate notice + page URL */
+  ctx.strokeStyle = 'rgba(120, 170, 255, .16)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(84, 538); ctx.lineTo(W - 84, 538); ctx.stroke();
+  ctx.fillStyle = '#93a4c0';
+  ctx.textBaseline = 'middle';
+  var foot = t('share.est') + ' · ' + SHARE_URL;
+  fitShareFont(ctx, foot, 550, 22, W - 140);
+  ctx.fillText(foot, W / 2, 570);
+}
+
+function shareDataFromRaw(raw) {
+  if (!raw) return null;
+  var days = raw.days;
+  var big = days >= 0 ? ('D+' + days) : ('D' + days);
+  var elapsed;
+  if (days > 0) {
+    var bd = breakdownDays(raw.fromDay, raw.todayDay);
+    var yr = (days / 365.2425).toFixed(2);
+    elapsed = t('res.elapsedFmt', { d: days, b: breakdownText(bd), yr: yr });
+  } else if (days === 0) {
+    elapsed = t('calc.todayIs');
+  } else {
+    elapsed = t('calc.negative', { n: -days });
+  }
+  if (raw.source === 'result') {
+    return {
+      source: 'result', title: t('h1'), big: big,
+      name: state.shareShowName ? raw.domain : t('share.user'),
+      line1: elapsed,
+      line2: t('share.mintLine', { kst: raw.kstIso, utc: raw.utcIso })
+    };
+  }
+  return {
+    source: 'calc', title: t('h1'), big: big,
+    name: t('share.user'),
+    line1: elapsed,
+    line2: t('share.calcStart', { iso: raw.iso })
+  };
+}
+
+function shareRawResult(r) {
+  var mintMs = r.createdAt * 1000;
+  var mintDay = dayNumberKST(mintMs);
+  var todayDay = dayNumberKST(Date.now());
+  return {
+    source: 'result', days: todayDay - mintDay, fromDay: mintDay, todayDay: todayDay,
+    domain: r.domain, kstIso: isoFromKST(mintMs), utcIso: isoFromUTC(mintMs)
+  };
+}
+
+function shareRawCalc(c) {
+  return { source: 'calc', days: c.days, fromDay: c.fromDay, todayDay: c.todayDay, iso: c.iso };
+}
+
+function updateSharePreview() {
+  var d = shareDataFromRaw(state.shareRaw);
+  if (!d) return;
+  var token = ++shareDrawToken;
+  drawShareCard(shareCanvas, d);
+  shareShowNameEl.checked = !!state.shareShowName;
+  shareNameOptEl.style.display = (d.source === 'result') ? '' : 'none';
+  shareImgEl.setAttribute('alt', t('share.imgAlt', { big: d.big }));
+  var fname = 'buvolic-seeker-' + String(d.big).replace('+', '').toLowerCase() + '.png';
+  var apply = function (url) {
+    if (token !== shareDrawToken) return;
+    var old = shareObjUrl;
+    shareObjUrl = url;
+    shareImgEl.src = url;
+    shareDlEl.setAttribute('href', url);
+    shareDlEl.setAttribute('download', fname);
+    if (old && old.indexOf('blob:') === 0) { try { URL.revokeObjectURL(old); } catch (e) { /* ignore */ } }
+  };
+  if (shareCanvas.toBlob) {
+    shareCanvas.toBlob(function (blob) {
+      if (blob) apply(URL.createObjectURL(blob));
+      else apply(shareCanvas.toDataURL('image/png'));
+    }, 'image/png');
+  } else {
+    apply(shareCanvas.toDataURL('image/png'));
+  }
+}
+
+function openShareModal(raw) {
+  if (!raw) return;
+  shareLastFocus = document.activeElement;
+  state.shareRaw = raw;
+  if (!shareDlEl.getAttribute('href')) shareDlEl.setAttribute('href', '#');
+  shareModalEl.hidden = false;
+  document.body.classList.add('modal-open');
+  updateSharePreview();
+  setTimeout(function () { try { shareDlEl.focus(); } catch (e) { /* ignore */ } }, 0);
+}
+
+function closeShareModal() {
+  if (!shareModalEl || shareModalEl.hidden) return;
+  shareModalEl.hidden = true;
+  document.body.classList.remove('modal-open');
+  state.shareRaw = null;
+  shareDrawToken++;
+  if (shareLastFocus && shareLastFocus.isConnected && shareLastFocus.focus) {
+    try { shareLastFocus.focus(); } catch (e) { /* ignore */ }
+  }
+  shareLastFocus = null;
+}
+
+/* ============================================================
+   Actions
+   ============================================================ */
+function setBusy(b) {
+  state.busy = b;
+  goBtn.disabled = b;
+  if (goLabel) goLabel.textContent = b ? t('form.btnLoading') : t('form.btn');
+}
+
+async function handleCheck(raw) {
+  var q = String(raw || '').trim();
+  state.lastQuery = q;
+  var parsed = classify(q);
+  if (parsed.type === 'invalid') {
+    state.busy = false;
+    state.view = { kind: 'error', err: { status: 'invalid', reason: parsed.reason } };
+    setBusy(false);
+    renderOutput();
+    return;
+  }
+  setBusy(true);
+  renderOutput();
+  var res;
+  try {
+    res = parsed.type === 'wallet' ? await lookupWallet(parsed.wallet) : await lookupDomain(parsed.label);
+  } catch (err) {
+    res = { status: 'rpc', parsed: parsed, message: (err && err.message) ? err.message : String(err) };
+  }
+  state.busy = false;
+  setBusy(false);
+  if (res.status === 'ok') {
+    state.view = { kind: 'result', res: res };
+    startInput.value = isoFromKST(res.createdAt * 1000);
+    computeCalc();
+  } else {
+    if (!res.parsed) res.parsed = parsed;
+    state.view = { kind: 'error', err: res };
+  }
+  renderOutput();
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* fall through */ }
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+/* ============================================================
+   Language
+   ============================================================ */
+var HTML_LANG = { en: 'en', zh: 'zh-CN', ja: 'ja', ko: 'ko' };
+function applyLang(lang) {
+  state.lang = STR[lang] ? lang : 'en';
+  document.documentElement.setAttribute('lang', HTML_LANG[state.lang] || 'en');
+  document.title = t('doc.title');
+  var md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute('content', t('doc.desc'));
+  var og = document.querySelector('meta[property="og:title"]');
+  if (og) og.setAttribute('content', t('doc.title'));
+  var ogd = document.querySelector('meta[property="og:description"]');
+  if (ogd) ogd.setAttribute('content', t('tagline') + ' · ' + t('form.hint'));
+
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    el.innerHTML = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+    el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+    el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+  });
+  document.querySelectorAll('.lang button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === state.lang));
+  });
+  if (goLabel) goLabel.textContent = state.busy ? t('form.btnLoading') : t('form.btn');
+  renderOutput();
+  renderCalc();
+  if (shareModalEl && !shareModalEl.hidden) updateSharePreview();
+}
+
+/* ============================================================
+   Wire up
+   ============================================================ */
+document.getElementById('checkForm').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  if (state.busy) return;
+  handleCheck(inputEl.value);
+});
+
+document.getElementById('calcForm').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  computeCalc();
+});
+startInput.addEventListener('change', computeCalc);
+startInput.addEventListener('input', computeCalc);
+
+document.querySelectorAll('.lang button').forEach(function (b) {
+  b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
+});
+
+shareModalEl.addEventListener('click', function (ev) {
+  if (ev.target === shareModalEl) closeShareModal();
+});
+shareShowNameEl.addEventListener('change', function () {
+  state.shareShowName = !!shareShowNameEl.checked;
+  updateSharePreview();
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.key === 'Escape' && !shareModalEl.hidden) closeShareModal();
+});
+
+document.addEventListener('click', function (ev) {
+  var target = ev.target;
+  if (!target || !target.closest) return;
+  var copyBtn = target.closest('[data-copy]');
+  if (copyBtn) {
+    var text = copyBtn.getAttribute('data-copy') || '';
+    copyText(text).then(function (ok) {
+      if (!ok) return;
+      var old = copyBtn.textContent;
+      copyBtn.textContent = t('res.copied');
+      setTimeout(function () {
+        if (copyBtn.isConnected) copyBtn.textContent = old;
+      }, 1400);
+    });
+    return;
+  }
+  var shareBtn = target.closest('[data-share]');
+  if (shareBtn) {
+    var shareSrc = shareBtn.getAttribute('data-share');
+    if (shareSrc === 'result' && state.view && state.view.kind === 'result') openShareModal(shareRawResult(state.view.res));
+    else if (shareSrc === 'calc' && state.calc) openShareModal(shareRawCalc(state.calc));
+    return;
+  }
+  if (target.closest('[data-share-close]')) { closeShareModal(); return; }
+  var retryBtn = target.closest('[data-retry]');
+  if (retryBtn && !state.busy) {
+    var q = retryBtn.getAttribute('data-retry') || '';
+    inputEl.value = q;
+    handleCheck(q);
+  }
+});
+
+applyLang('en');
+
+/* Expose a tiny read-only self-check hook for verification (harmless in production). */
+window.__seekerAge = {
+  skrNameAccount: skrNameAccount,
+  mainDomainAddress: mainDomainAddress,
+  b58encode: b58encode,
+  b58decode: b58decode,
+  sha256: sha256,
+  classify: classify,
+  dayNumberKST: dayNumberKST,
+  isoFromUTC: isoFromUTC,
+  shareRawResult: shareRawResult,
+  shareDataFromRaw: shareDataFromRaw,
+  drawShareCard: drawShareCard,
+  shareCanvas: shareCanvas
+};
+})();
+</script>
+</body>
+</html>

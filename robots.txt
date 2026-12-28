@@ -1,0 +1,5 @@
+# Buvolic — public website
+User-agent: *
+Allow: /
+
+Sitemap: https://seekercoco.github.io/buvolic/sitemap.xml

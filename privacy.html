@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Buvolic</title>
+<meta name="description" content="Buvolic Privacy Policy: no INTERNET permission, no server transmission, all settings, charge history and check-in data stay on your device.">
+<meta name="theme-color" content="#05070d">
+<style>
+  :root {
+    --bg: #05070d;
+    --surface: rgba(13, 19, 34, .82);
+    --border: rgba(120, 170, 255, .14);
+    --border-strong: rgba(120, 190, 255, .30);
+    --text: #e7eefb;
+    --muted: #93a4c0;
+    --cyan: #4de3ff;
+    --violet: #a46bff;
+    --mint: #5cf2c8;
+    --radius: 18px;
+    --maxw: 1200px;
+    --readw: 860px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 520px at 12% -8%, rgba(36, 145, 210, .20), transparent 60%),
+      radial-gradient(800px 520px at 96% 12%, rgba(105, 55, 205, .22), transparent 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: 100%; max-width: var(--readw); margin: 0 auto; padding: 0 22px; }
+  .barwrap { max-width: var(--maxw); }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(5, 7, 13, .72);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; padding: 10px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 800; letter-spacing: .2px; font-size: 1.12rem; text-decoration: none; }
+  .brand:hover { text-decoration: none; }
+  .brand svg { width: 30px; height: 30px; display: block; }
+  nav.links { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; }
+  nav.links a { color: var(--muted); font-size: .95rem; font-weight: 600; padding: 6px 2px; }
+  nav.links a:hover { color: var(--text); text-decoration: none; }
+  nav.links a[aria-current="page"] { color: var(--text); }
+
+  .page-head { padding: 54px 0 14px; }
+  .kicker { margin: 0 0 8px; color: var(--cyan); font-weight: 750; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { margin: 0 0 10px; font-size: clamp(2rem, 4.6vw, 2.9rem); line-height: 1.15; letter-spacing: -.02em; }
+  .meta { margin: 0; color: var(--muted); font-size: .92rem; }
+
+  .summary {
+    margin: 26px 0 8px; border-radius: 20px; border: 1px solid var(--border-strong);
+    background:
+      radial-gradient(500px 240px at 0% 0%, rgba(77, 227, 255, .12), transparent 60%),
+      radial-gradient(500px 240px at 100% 100%, rgba(164, 107, 255, .14), transparent 60%),
+      var(--surface);
+    padding: 26px clamp(20px, 4vw, 32px);
+  }
+  .summary h2 { margin: 0 0 12px; font-size: 1.18rem; letter-spacing: 0; }
+  .summary ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .summary li { display: flex; gap: 10px; align-items: flex-start; color: #cbd8ec; font-size: .96rem; }
+  .summary li svg { flex: 0 0 auto; width: 19px; height: 19px; margin-top: 4px; stroke: var(--mint); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  main.article { padding-bottom: 30px; }
+  .article h2 { margin: 40px 0 10px; font-size: 1.34rem; letter-spacing: -.01em; line-height: 1.3; }
+  .article h3 { margin: 26px 0 6px; font-size: 1.06rem; }
+  .article p { margin: 0 0 12px; color: #c4d1e6; }
+  .article ul { margin: 0 0 14px; padding-left: 22px; color: #c4d1e6; }
+  .article li { margin: 4px 0; }
+  .article strong { color: var(--text); font-weight: 680; }
+  .article code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: rgba(120, 170, 255, .10); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; color: #dceaff; }
+  .note {
+    margin: 16px 0; padding: 16px 18px; border-radius: 14px;
+    border: 1px solid var(--border); border-left: 3px solid var(--cyan);
+    background: rgba(77, 227, 255, .05); color: #c9d8ed; font-size: .95rem;
+  }
+  .note p:last-child { margin-bottom: 0; }
+
+  table.perm { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 10px 0 18px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  table.perm th, table.perm td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.perm th { color: var(--muted); font-weight: 650; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; background: rgba(120, 170, 255, .05); }
+  table.perm td:first-child { color: #d7e4f6; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .82rem; }
+  table.perm tr:last-child td { border-bottom: 0; }
+  .table-scroll { overflow-x: auto; }
+
+  .contact-card { margin: 40px 0 10px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); padding: 26px clamp(20px, 4vw, 32px); }
+  .contact-card h2 { margin-top: 0; }
+  .contact-card .mail { font-weight: 750; font-size: 1.02rem; word-break: break-all; }
+
+  footer { margin-top: 46px; border-top: 1px solid var(--border); padding: 26px 0 40px; color: var(--muted); font-size: .88rem; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; }
+  .foot nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  .foot a { color: var(--muted); }
+  .foot a:hover { color: var(--text); }
+
+  @media (max-width: 640px) {
+    nav.links { gap: 4px 14px; }
+    .page-head { padding-top: 40px; }
+  }
+</style>
+</head>
+<body id="top">
+
+<header>
+  <div class="wrap barwrap nav">
+    <a class="brand" href="index.html" aria-label="Buvolic home">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5cf2c8"/><stop offset=".5" stop-color="#4de3ff"/><stop offset="1" stop-color="#a46bff"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 4 55 13v18c0 14-9.3 23.5-23 29C18.3 54.5 9 45 9 31V13Z" fill="none" stroke="url(#lg)" stroke-width="4.5" stroke-linejoin="round"/>
+        <path d="M35 16 22 36h9l-3 14 14-21h-9Z" fill="url(#lg)"/>
+      </svg>
+      Buvolic
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#features">Features</a>
+      <a href="privacy.html" aria-current="page">Privacy Policy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap article">
+
+  <div class="page-head">
+    <p class="kicker">Legal</p>
+    <h1>Privacy Policy</h1>
+    <p class="meta">Effective date: December 25, 2026 · Applies to the Buvolic Android app (<code>com.buvolic.app</code>) and this website.</p>
+  </div>
+
+  <div class="summary">
+    <h2>The short version</h2>
+    <ul>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong>No server. No transmission.</strong> Buvolic does not send any data anywhere. The app does not request the Android <code>INTERNET</code> permission, so it cannot open a network connection at all.</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong>Everything stays on your device.</strong> Settings, alarm ranges, charge records, calendar history, monitor summaries and Buvobuddy check-in data are stored only in the app's private storage on your phone. When background monitoring is on, lightweight 1-minute summaries (average power, charging-only average power, temperature and RAM usage percentage) are kept in <code>monitor_history.csv</code> for at most 24 hours (capped at 1,440 entries) to draw the Monitor tab's 4h / 10h / 24h charts — with zero external transmission and zero <code>INTERNET</code> permission.</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <span><strong>No accounts, no ads, no analytics, no trackers.</strong> There is nothing to sign in to and nothing to profile. Buvobuddy points, expression packs and Lucky Capsule tickets are free, offline, non-monetary virtual rewards with no cash or cryptocurrency value.</span>
+      </li>
+    </ul>
+  </div>
+
+  <h2>1. Who we are</h2>
+  <p>Buvolic is an independent, local-only battery utility for Android, distributed through the Solana dApp Store. This policy explains what the app does with your information. Because the app is designed to work entirely offline, the answer is: it keeps it on your device and nowhere else.</p>
+
+  <h2>2. Data the app stores on your device</h2>
+  <p>Buvolic saves the following information in its private on-device storage so the app can function:</p>
+  <ul>
+    <li><strong>Settings:</strong> your chosen charge range (for example 20%–80%), alarm switches, sound and vibration preferences, the charging heat-warning switch and threshold (40–46°C, default 43°C) with its slider lock, the non-charging heat-warning switch, the app theme — Light, Dark or Neon (v1.1.6; Neon is offered in the Seeker edition only and falls back to Dark in the Play edition), language, the 3D UI style switch (v1.1.4), the upper alarm repeat count 1 / 3 / 5 (v1.1.5, also included in the device-locked backup), the one-time report-card bonus flag <code>report_card_bonus_claimed</code> (v1.1.6, also included in the device-locked backup), widget options and other app preferences.</li>
+    <li><strong>Charge records and battery readings:</strong> charge sessions, battery percentages, temperature, voltage, wattage readings and timestamps collected while the app monitors charging, used to show the monitor charts, charging history, calendar and estimated battery health.</li>
+    <li><strong>Monitor summaries (<code>monitor_history.csv</code>):</strong> when background monitoring is on, the app saves a lightweight summary once per minute — average power, the charging-only average power (average of readings with positive +W power, used for the charging-speed chart, v1.1.2), temperature and RAM usage percentage — in its private app storage. These summaries are kept for at most 24 hours (capped at 1,440 entries) and are used only to draw the Monitor tab's 4h / 10h / 24h charts (including the separate charging-speed graph). They stay on your device: there is zero external transmission and the app has no <code>INTERNET</code> permission.</li>
+    <li><strong>Battery-care counters (<code>voltengine_daily_health</code>, v1.1.4):</strong> when background monitoring is on, the app keeps one short line per local day — <code>yyyy-MM-dd,hot,low</code> — counting distinct exposures to a battery at 43°C or hotter (v1.1.6 — previously 40°C) and distinct episodes below 20% while not charging, with hysteresis so one long episode counts once. Only the last 30 days are kept in the app's private storage and they are used only to calculate the 30-day battery care score on the Health tab. The overheat warnings and the charger / cable stability verdict introduced in v1.1.4 are worked out on the device from the battery temperature and charging wattage your phone reports; the 40–46°C charging and non-charging warnings are posted as local notifications on a silent channel (no sound, no vibration) and nothing is stored beyond the counters above. Since v1.1.6 a separate 47°C critical disconnect warning may also play 3 sounds and/or vibrate 3 times, strictly following your phone's ringer mode (silent = nothing at all); its hysteresis and cooldown state is kept in memory only while the monitor runs and is not stored. The Check tab's speaker test generates a short 1 kHz tone in memory and plays it through the speaker(s) — it uses no microphone, no audio file and no permission.</li>
+    <li><strong>Capacity calibration mission (<code>calibration_*</code>, v1.1.5):</strong> while the one-time actual capacity measurement mission is running or after it is completed, the app keeps the mission phase, the battery level and charge-counter reading it started from, the timestamps of the start and of reaching 100%, an integrated-current fallback figure, and — once completed — the confirmed capacity (mAh) and estimated health (%), together with a one-time <code>calibration_mission_done</code> flag and a reward flag so the +200P reward is paid only once. All of these values are read from the battery information Android reports on your phone and stored only in the app's private preferences on this device; <code>calibration_mission_done</code> and the result are included in the device-locked backup so reinstalling on the same phone cannot claim the reward again. Nothing about the mission leaves your device.</li>
+    <li><strong>Measured capacity and precise current integration (v1.1.7):</strong> while charging, the app adds up the battery current your phone reports (trapezoid rule, mA × time, gaps capped at 120 seconds) and tags screen-off charging separately. Each recorded charge session (up to 120, newest first, in the app's private <code>voltengine_sessions</code> file) now also stores the counter mAh, the integrated mAh, the counter capacity, the integrated capacity, the screen-off mAh, a 0–100 quality score and the charger type; the one-time capacity mission stores the same pair of values in its preferences. This is used only on the phone to show measured capacity, its trend and the estimated life. </li>
+    <li><strong>Charging vs 100% holding time (v1.1.8):</strong> each recorded charge session in <code>voltengine_sessions</code> now also stores two durations — the time plugged in while the battery was below 100% (real charging) and the time it stayed plugged in at 100% (holding). Both are part of the same session record, included in the device-locked backup and restored with it; records saved before v1.1.8 have neither field and are shown as “recorded before split”.</li>
+    <li><strong>Uptime and deep-sleep history (<code>voltengine_uptime</code>, v1.1.8):</strong> the difference between the two boot clocks your phone exposes without any permission (<code>SystemClock.elapsedRealtime()</code> − <code>SystemClock.uptimeMillis()</code>) gives the deep-sleep time. The app keeps one short line per local day for the last 30 days in its private storage — date, elapsed ms, uptime ms, deep-sleep ms — to show the deep-sleep share trend and the reboot hint. It is not included in the backup and never leaves the phone.</li>
+    <li><strong>RAM and CPU check-up readings (v1.1.8):</strong> ActivityManager.MemoryInfo (total, available, low-memory flag) and the kernel cpufreq files under <code>/sys/devices/system/cpu/</code> are sampled every 2 seconds while the app is running to compute the easy status label and tip. The rolling buffer (90 readings, about three minutes) lives in memory only — it is never written to storage, never included in the backup and never uploaded. No app names, package lists or per-app usage are ever read.</li>
+    <li><strong>Smart Buddy answers (v1.1.8):</strong> the Buvobuddy sheet’s speech bubble, tap remarks and the five question-chip answers are generated on the phone from the readings and local on-device results described above (charge level, temperature, battery estimates, full-charge ETA, mini-game coins, uptime/deep-sleep, RAM·CPU check-up). Asking a question stores nothing new and sends nothing; missing data answers “still collecting”.</li>
+    <li><strong>On-device battery estimates (<code>voltengine_battery_ai</code>, v1.1.7):</strong> a few kilobytes of text kept in the app's private storage — the learned charge curves per charger type (10 band rates, sample counts, a CV time constant, a sealed baseline curve), up to 120 daily aging records (date, observed minutes, charge throughput, depth-weighted cycle stress, fast-charge share, minutes at 90%+ plugged, minutes at 43°C+, Arrhenius-equivalent minutes) and up to 60 internal-resistance proxy samples (timestamp, mΩ estimate, ΔI, ΔV). All five engines (charge-time prediction, Arrhenius/calendar/cycle aging forecast, median/MAD standby-spike detector, ΔV/ΔI resistance trend, contribution breakdown and coaching, and the multi-signal estimated life) run 100% on the device with plain Kotlin; nothing is uploaded, there is no cloud endpoint and the app still has no <code>INTERNET</code> permission. Standby-spike detection reuses the existing <code>voltengine_standby_drain</code> stretches. Forecasts stay blank (“collecting N/min days”) until there is enough local data.</li>
+    <li><strong>Standby drain and today's charging stats (v1.1.6):</strong> to show the screen-off standby drain rate (%/h), the app keeps up to 20 recent screen-off stretches in its private preferences (<code>voltengine_standby_drain</code>) — each one a timestamp, its duration, the percentage lost and the resulting rate — and drops them after 14 days. To show today's peak charging power and the time spent at 43°C or above, it keeps one record per local day in <code>voltengine_charge_stats</code> (date, peak charging watts, accumulated milliseconds at 43°C+, last sample time). Both are computed on the device from the battery readings your phone reports and stay in the app's private storage; nothing is sent anywhere.</li>
+    <li><strong>30-day report card picture (v1.1.6):</strong> when you tap <em>Share card</em>, the app draws a PNG picture of your 30-day care score, measured capacity (current integration; “collecting” until available), 1-year forecast, cumulative cycles and Buvobuddy on the phone and saves it in its own cache folder (<code>cache/report-cards/</code>). It is then handed to Android's system share sheet (<code>ACTION_SEND</code>) through a read-only, temporary FileProvider grant, so <strong>only the app you pick</strong> receives that picture. Buvolic itself never posts, uploads or transmits it — it has no <code>INTERNET</code> permission and no social-network API — and it cannot see whether, where or how you share the picture. The card contains no name, handle or nickname. The cache copy is removed by Android with the app's cache like any other temporary file.</li>
+    <li><strong>Buvobuddy data:</strong> daily check-in status, points balance, unlocked items, owned expression packs and selected look, plus Lucky Capsule ticket count, tickets earned per local day and the last-earned timestamp. All of it is kept in the app's private storage on this phone; progression and tickets are stored in an AES-256-GCM encrypted vault whose key lives in the Android keystore and never leaves the device. A single <code>review_bonus_claimed</code> flag in the app's private preferences records whether the one-time first store visit bonus (100 points) has been paid, and a <code>report_card_bonus_claimed</code> flag (v1.1.6) records whether the one-time report-card bonus (100 points for creating the first 30-day report card) has been paid; both flags are included in the device-locked backup. Since v1.1.7 the same preferences also keep the mini-game coin balance (0–30, +3 per check-in, never expiring, capped at 30), the best score of each of the five mini-games, plays recorded today, the date and elapsed time of the last coin grant; all of it is included in the device-locked backup and the mini-game rewards are paid into the same encrypted progress vault. The report-card bonus is paid for creating the card itself and is not conditioned on proving any post or share — the app cannot see whether the picture is shared. The check-in and Lucky Capsule result dialogs introduced in v1.1.2 only display the reward that was just written to this same local data (points, streak, EXP, balance, tickets left); they collect nothing new and send nothing. Since v1.1.3 the Buvobuddy character is rendered locally on your device by its GPU using OpenGL ES 3.0 — the 3D meshes and shaders are shipped inside the app, and rendering collects nothing, stores nothing new and sends nothing.</li>
+    <li><strong>Nothing from the security &amp; health card:</strong> the screen-lock, developer-option, patch, build, auto-time, battery-saver, thermal, notification, uptime and storage values shown in the Check tab are read only to draw that card. They are never written to storage, never included in a backup file and never sent anywhere.</li>
+    <li><strong>Nothing from the sensor card:</strong> accelerometer, gyroscope, light and proximity readings, and the health verdicts (Fine, Needs check, Listening, Unsupported) worked out from them, are held in memory only while the Check tab is open so the card can draw them. They are never written to storage, never included in a backup file and never sent anywhere.</li>
+  </ul>
+  <p>This information is <strong>stored only on your device</strong>. It is not uploaded, shared, sold or otherwise transmitted to the developer or to any third party. Buvolic does not contain advertising, analytics or tracking libraries.</p>
+
+  <h2>3. No internet permission</h2>
+  <p>Buvolic does not declare the Android <code>INTERNET</code> permission. Without it, the Android operating system prevents the app from making network connections. There is no cloud sync, no remote account, no crash-report upload and no update check inside the app; app updates are delivered by the app store you installed it from.</p>
+
+  <h2>4. Permissions the app requests and why</h2>
+  <p>Buvolic requests five permissions for its battery alarms and monitoring, plus one <strong>optional</strong> permission that is OFF by default and requested only when you choose to turn the floating Buvobuddy over other apps on:</p>
+  <div class="table-scroll">
+    <table class="perm" aria-label="Permissions used by Buvolic">
+      <thead><tr><th>Permission</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>FOREGROUND_SERVICE</td><td>Runs battery monitoring continuously, including while the screen is off.</td></tr>
+        <tr><td>FOREGROUND_SERVICE_SPECIAL_USE</td><td>Declares the battery-monitoring foreground service type required on Android 14 and newer.</td></tr>
+        <tr><td>POST_NOTIFICATIONS</td><td>Shows charge-range alarms and the ongoing silent monitoring notification.</td></tr>
+        <tr><td>RECEIVE_BOOT_COMPLETED</td><td>Restores your monitoring and alarm settings after the phone restarts.</td></tr>
+        <tr><td>VIBRATE</td><td>Vibrates when an alarm fires while the phone is in silent or vibrate mode.</td></tr>
+        <tr><td>SYSTEM_ALERT_WINDOW</td><td><strong>Optional, OFF by default (v1.1.9).</strong> Lets the opt-in floating Buvobuddy stay on top of other apps. Requested only when you switch on “Floating Buvobuddy over other apps” in Settings; turning it off or revoking the permission removes the overlay immediately. It is never used to read other apps: the overlay hides itself whenever Buvolic is on screen using the app&#39;s own activity lifecycle, with no usage-stats permission and no app list.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Buvolic does <strong>not</strong> request location, contacts, storage, camera, microphone, calendar, SMS, phone, wallet, usage-stats (<code>PACKAGE_USAGE_STATS</code>) or app-list (<code>QUERY_ALL_PACKAGES</code>) permissions. Battery values are read through the Android battery broadcast and system properties, which require no additional permission.</p>
+  <p>The Check tab's device security &amp; health card reads a small set of system settings each time you open it or press <em>Re-check</em>: whether a screen lock is set, whether USB debugging or developer options are on, the security-patch date, the build's signing tags, the automatic date/time settings, whether battery saver is on, the system thermal status, whether notifications are enabled, the device uptime, the battery temperature and the free storage on the data volume. These values are read in memory, shown on screen, and are <strong>not stored in the app and not transmitted anywhere</strong>; they are gone as soon as you leave the tab. Reading them requires no permission at all.</p>
+  <p>The sensor card below it listens to the accelerometer, gyroscope, light and proximity sensors only while the Check tab is open. The readings and the health verdicts calculated from them stay in memory, are <strong>not stored and not transmitted anywhere</strong>, and are gone as soon as you leave the tab. Reading these sensors requires no permission.</p>
+  <p><strong>Store visit shortcut and first-visit bonus (v1.1.1).</strong> The button in Settings and the one-line prompt at the bottom of the Buvobuddy sheet do not collect or transmit any information. Tapping them simply asks Android to open the Buvolic listing in the Solana dApp Store app using the <code>solanadappstore://details?id=com.buvolic.app</code> link. On the first tap only, the app also adds a one-time first-visit bonus of 100 Buvobuddy points to its local balance and sets the local <code>review_bonus_claimed</code> flag described above. The bonus is an offline, non-monetary local point given for opening the store listing — it is not conditioned on, or offered in exchange for, any rating or review, and because the app has no <code>INTERNET</code> permission it cannot see whether a review is written. This requires no permission — Buvolic still has no <code>INTERNET</code> permission — and nothing about you or your device is sent by the app. Any rating or review you choose to write is handled by Solana Mobile under the dApp Store's own terms and privacy policy.</p>
+
+  <p><strong>Buvobuddy settings (v1.1.9).</strong> Your custom Buvobuddy name (<code>buddy_name</code>) and the one-time dialog flag (<code>buddy_name_prompted</code>) are kept in the app&#39;s private settings on this phone and in your device-locked backup; the name is shown in the Buvobuddy sheet, greeting lines and the Buvobuddy Mini Card widget, and is never placed on the shareable 30-day report card picture. The nighttime quiet-hours switch and its start/end times (<code>quiet_hours_enabled</code>, <code>quiet_start_min</code>, <code>quiet_end_min</code>) and the floating-overlay switch (<code>floating_overlay</code>, off by default) are stored the same way. Speech-bubble skins you unlock are stored with your other Buvobuddy items in the encrypted vault. The charging-stability event log (time, verdict and average W of verdict changes during the current charge) is kept in memory only and disappears when the app closes.</p>
+
+  <h2>5. Device backup &amp; local export</h2>
+  <p>If you have enabled Android's system backup on your phone, the Android operating system may include the app's local data in your own device backup (for example to your personal Google account), according to your device settings. Buvolic itself does not send your data anywhere. You can disable this for the app through your phone's backup settings.</p>
+  <p>If you export a local backup file from Settings, the file is encrypted and locked to that specific device and saved only where you choose on your phone. Buvolic never uploads or sees that file.</p>
+
+  <h2>6. Data retention and deletion</h2>
+  <p>Your data remains on your device until you delete it. You can erase all locally stored Buvolic data at any time by using <em>Clear storage</em> for the app in Android Settings → Apps, or by uninstalling the app. Because no copy exists on any server, deletion on your device removes the data completely.</p>
+
+  <h2>7. This website</h2>
+  <p>This website is a static informational site. It does not set cookies, does not load third-party fonts, scripts or analytics, and does not collect any information about visitors. It may be hosted on GitHub Pages; as with any web host, the hosting provider may process standard technical request logs (such as IP address and user agent) to deliver pages and protect the service, under its own privacy policy.</p>
+
+  <h2>8. Children's privacy</h2>
+  <p>Buvolic is a general utility and is not directed to children. The app does not collect personal information from anyone, including children.</p>
+
+  <h2>9. Changes to this policy</h2>
+  <p>We may update this Privacy Policy from time to time, for example if a future version of the app adds a feature. When we do, we will update the effective date at the top of this page. Because the app is offline, material changes will be noted in the app's store listing or release notes. Continued use of the app after an update means you accept the updated policy.</p>
+
+  <div class="contact-card" id="contact">
+    <h2>10. Contact</h2>
+    <p>If you have any questions about this Privacy Policy or how Buvolic handles data, contact us at:</p>
+    <p class="mail"><a href="mailto:gmppqqmg@gmail.com">gmppqqmg@gmail.com</a></p>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap barwrap foot">
+    <div>© 2026 Buvolic. All rights reserved.</div>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="#top">Back to top</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
